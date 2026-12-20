@@ -140,10 +140,10 @@
   .map .pin-halo{fill:#b2dbf3;opacity:0}
   .map .map-store:hover .pin-halo,.map .map-store:focus-visible .pin-halo,.map .map-store.active .pin-halo{opacity:.72}
   .map .pin-dot{fill:#357caa;stroke:#fff;stroke-width:1.25;vector-effect:non-scaling-stroke}
-  .map .map-store.nearby .pin-dot{fill:#a2c9e0}
   .map .map-pins.has-selection .map-store:not(.active) .pin-dot{fill:#a6c9dd}
+  .map .map-store.nearby .pin-dot,.map .map-pins.has-selection .map-store.nearby .pin-dot{fill:#fff;stroke:#86abc4}
   .map .map-store.active .pin-dot{fill:#164b6d}
-  .map .clinic-label{fill:#163a50;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.6;stroke-linejoin:round;cursor:pointer}
+  .map .clinic-label{fill:#163a50;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
   .map .map-pins.has-selection .clinic-label:not(.active){fill:#58768b;font-weight:450}
   .map .clinic-label.active{fill:#0a3049;font-weight:750}
   .map .clinic-label-guide{stroke:#91afc1;stroke-width:.75;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -330,11 +330,11 @@ const metroDetailViews = {서울:[211,87,72,63], 경기:[208,85,78,68]};
 const storesPerPage = 10;
 // Illustrative positions, separated for readability. They do not identify real clinic locations.
 const clinicPoints = {
-  1:[247,113], 2:[244,133], 3:[253,121], 4:[251,105], 5:[356,245], 6:[240,110],
-  7:[234,304], 8:[258,127], 9:[263,102], 10:[229,102], 11:[236,121], 12:[229,108],
-  13:[270,207], 14:[243,102], 15:[244,147], 16:[239,116], 17:[233,92], 18:[221,120],
-  19:[247,108], 20:[232,116], 21:[235,100], 22:[254,110], 23:[401,273], 24:[385,302],
-  25:[249,137], 26:[242,122], 27:[358,299], 28:[254,250], 29:[350,249], 30:[371,91]
+  1:[249.5,115.5], 2:[244.5,133], 3:[253,120], 4:[250.5,103], 5:[356,245], 6:[240,110],
+  7:[234,304], 8:[257,126.5], 9:[263,101.5], 10:[231.5,107], 11:[236,122], 12:[233.5,110],
+  13:[270,207], 14:[243,102.5], 15:[244,147], 16:[239,116], 17:[232,91.5], 18:[220.5,119.5],
+  19:[246.5,107.5], 20:[232,116.5], 21:[239.5,104.5], 22:[253.5,110], 23:[401,273], 24:[385,302],
+  25:[249.5,137], 26:[242.5,123], 27:[358,299], 28:[254,250], 29:[350,249], 30:[371,91]
 };
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
@@ -440,7 +440,8 @@ function zoomMap(svg,target) {
   mapAnimation = requestAnimationFrame(step);
 }
 function mapMinimumWidth() {
-  return selectedRegion ? mapZoomBounds[2]/2.4 : 90;
+  if (!selectedRegion) return 90;
+  return mapZoomBounds[2]/(metroDetailViews[selectedRegion] ? 3.2 : 2.4);
 }
 function scaledMapFrame(frame,factor,anchor,position = anchor) {
   const [left,top,width,height] = frame;
@@ -522,7 +523,7 @@ function regionView(clinic) {
 function nearestLabelPoint([left,top,width,height],[x,y]) {
   return [Math.max(left,Math.min(x,left+width)),Math.max(top,Math.min(y,top+height))];
 }
-function placeClinicLabels(items,visible,view,fontSize) {
+function placeClinicLabels(items,visible,view,fontSize,spacingScale) {
   const [left,top,width,height] = view;
   const right = left+width;
   const bottom = top+height;
@@ -533,7 +534,8 @@ function placeClinicLabels(items,visible,view,fontSize) {
     const w = item.name.length*fontSize + .5;
     const h = fontSize*1.3;
     const offsets = [];
-    for (const gap of [1.65,2.4,3.4,4.8,6.5]) {
+    for (const distance of [1.65,2.4,3.4,4.8,6.5]) {
+      const gap = distance*spacingScale;
       for (const alignment of [.5,.25,.75,0,1]) {
         offsets.push([gap,-h*alignment],[-w-gap,-h*alignment],[-w*alignment,-gap-h],[-w*alignment,gap]);
       }
@@ -549,7 +551,7 @@ function placeClinicLabels(items,visible,view,fontSize) {
         if (store.id === item.id) return true;
         const pin = clinicPoints[store.id];
         const [px,py] = nearestLabelPoint(box,pin);
-        return Math.hypot(px-pin[0],py-pin[1]) >= distance+.4;
+        return Math.hypot(px-pin[0],py-pin[1]) >= distance+.4*spacingScale;
       });
     });
     return {item,ownPin};
@@ -578,7 +580,8 @@ function updateMapStores(svg,view) {
   }).map(({item}) => item) : [];
   const named = visible.filter(item => exploring || selectedRegion === item.region);
   const fontSize = 2.15 * Math.min(98,Math.max(width,regionalView ? mapZoomBounds[2]*.66 : 0))/metroView[2];
-  const labels = placeClinicLabels(named,visible,view,fontSize);
+  const spacingScale = Math.min(1,width/(regionalView ? mapZoomBounds[2] : metroView[2]));
+  const labels = placeClinicLabels(named,visible,view,fontSize,spacingScale);
   const visibleIds = new Set(visible.map(item => item.id));
   for (const {item,pin,name,guide} of mapStores) {
     pin.toggleAttribute('hidden',!visibleIds.has(item.id));
@@ -592,10 +595,10 @@ function updateMapStores(svg,view) {
     const [x,y] = clinicPoints[item.id];
     const [anchorX,anchorY] = nearestLabelPoint(label,[x,y]);
     const distance = Math.hypot(anchorX-x,anchorY-y);
-    if (distance < 3.6) continue;
+    if (distance < 3.6*spacingScale) continue;
     guide.removeAttribute('hidden');
-    guide.setAttribute('x1',x+1.8*(anchorX-x)/distance);
-    guide.setAttribute('y1',y+1.8*(anchorY-y)/distance);
+    guide.setAttribute('x1',x+1.8*spacingScale*(anchorX-x)/distance);
+    guide.setAttribute('y1',y+1.8*spacingScale*(anchorY-y)/distance);
     guide.setAttribute('x2',anchorX);
     guide.setAttribute('y2',anchorY);
   }
@@ -626,7 +629,7 @@ function renderMap(clinic,matches,resetMap) {
     const [x,y] = clinicPoints[item.id];
     const current = item.id === clinic?.id;
     const nearby = selectedRegion && item.region !== selectedRegion;
-    return `<g class="map-store${current ? ' active' : ''}${nearby ? ' nearby' : ''}" data-map-store="${item.id}" role="button" tabindex="0" aria-pressed="${current}" aria-label="${item.name}, ${item.region}" transform="translate(${x} ${y})"><title>${item.name}</title><g class="map-pin-shape"><circle class="pin-hit" r="3" fill="transparent"></circle><circle class="pin-halo" r="2.55"></circle><circle class="pin-dot" r="1.45"></circle></g></g>`;
+    return `<g class="map-store${current ? ' active' : ''}${nearby ? ' nearby' : ''}" data-map-store="${item.id}" role="button" tabindex="0" aria-pressed="${current}" aria-label="${item.name}, ${item.region}" transform="translate(${x} ${y})"><title>${item.name} · ${item.region}</title><g class="map-pin-shape"><circle class="pin-hit" r="3" fill="transparent"></circle><circle class="pin-halo" r="2.55"></circle><circle class="pin-dot" r="1.45"></circle></g></g>`;
   }).join('');
   const names = matches.map(item => {
     return `<line class="clinic-label-guide" data-label-guide="${item.id}" hidden></line><text class="clinic-label${item.id === clinic?.id ? ' active' : ''}" data-map-store="${item.id}" hidden>${item.name}</text>`;
