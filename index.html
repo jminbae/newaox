@@ -455,7 +455,9 @@ function renderStock() {
     [clinic.name,clinic.director,clinic.region,clinic.address].join(' ').replace(/\s+/g,'').includes(query));
   const matches = searched.filter(clinic => !selectedRegion || clinic.region === selectedRegion);
   all('[data-region]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.region === selectedRegion)));
-  const clinic = matches.find(item => item.id === selectedStore);
+  const singleRegion = Boolean(selectedRegion && matches.length === 1 &&
+    !stockistCandidates.some(item => item.region === selectedRegion && item.id !== matches[0].id));
+  const clinic = singleRegion ? matches[0] : matches.find(item => item.id === selectedStore);
   selectedStore = clinic?.id;
   const results = $('#store-results');
   results.textContent = matches.length + '곳';
@@ -494,8 +496,8 @@ function renderStock() {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'textlink';
-  back.dataset.storeList = '';
-  back.textContent = '← 지점 목록';
+  back.dataset.storeList = singleRegion ? 'all' : '';
+  back.textContent = singleRegion ? '← 전체 지점' : '← 지점 목록';
   const name = document.createElement('h3');
   name.textContent = clinic.name;
   const address = document.createElement('p');
@@ -546,6 +548,10 @@ document.addEventListener('click', event => {
   if (storeList !== undefined) {
     const previous = selectedStore;
     selectedStore = undefined;
+    if (storeList === 'all') {
+      selectedRegion = '';
+      $('#store-filter').value = '';
+    }
     renderStock();
     $('#store-list [data-store="' + previous + '"]')?.focus({preventScroll:true});
   }
