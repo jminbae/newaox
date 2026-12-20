@@ -114,12 +114,18 @@
   .regions .pill{background:transparent;border:0;border-radius:4px;padding:5px 12px;min-height:36px;font-size:13px}
   .regions .pill:hover,.regions .pill[aria-pressed=true]{background:#e1eef6;color:#193e57}
   .map-panel{position:relative;min-width:0;border:1px solid #d8e7f0;border-radius:6px;overflow:hidden;background:#e9f5fb;color:#18364a}
-  .map{position:relative;width:100%;height:clamp(375px,42vw,535px)}
+  .map{position:relative;width:100%;height:clamp(375px,42vw,535px);touch-action:pan-y}
   .map svg{display:block;width:100%;height:100%}
   .map-tools{position:absolute;z-index:1;top:14px;right:14px;display:flex;align-items:center;gap:8px}
   .map-tools [hidden]{display:none}
   .map-tools button{border:1px solid #b5d4e7;border-radius:24px;background:#fff;color:#285776;min-height:34px;padding:5px 11px;font-size:12px}
   .map-tools span{color:#45677e;font-size:12px}
+  .map-zoom{position:absolute;z-index:1;right:14px;bottom:14px;display:flex;overflow:hidden;border:1px solid #b5d4e7;border-radius:8px;background:#fff;box-shadow:0 2px 8px #214c6814}
+  .map-zoom button{width:44px;height:44px;padding:0;border:0;background:#fff;color:#214c68;font-size:22px;line-height:1}
+  .map-zoom button+button{border-left:1px solid #d8e7f0}
+  .map-zoom button[aria-disabled=true]{color:#8ba0af;cursor:default}
+  .map-zoom button[aria-disabled=false]:hover{background:#eef6fb}
+  .map-zoom button:focus-visible{outline:2px solid #5087ad;outline-offset:-3px}
   .map-note{position:absolute;left:15px;bottom:11px;color:#42647a;font-size:11px;pointer-events:none;background:#f1f9fddf;padding:2px 6px;border-radius:5px}
   .map .province{fill:#fff;stroke:#b7d2e2;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-rule:evenodd}
   .map .province-active{fill:#dceef9;stroke:#8fb9d5}
@@ -242,6 +248,10 @@
         <div class="map-panel">
           <div class="map-tools"><span id="map-extent" aria-live="polite">전국</span><button type="button" data-region="" id="map-reset" hidden>↖ 전국 보기</button></div>
           <div class="map" id="store-map" aria-label="판매처 예시 지도"></div>
+          <div class="map-zoom" role="group" aria-label="지도 확대 및 축소">
+            <button type="button" data-map-zoom="out" aria-label="지도 축소" aria-controls="store-map" aria-disabled="true">−</button>
+            <button type="button" data-map-zoom="in" aria-label="지도 확대" aria-controls="store-map" aria-disabled="false">+</button>
+          </div>
           <small class="map-note" id="map-note">권역별 보기 · Natural Earth</small>
         </div>
         <aside class="store-sidebar" aria-label="지점 안내">
@@ -327,6 +337,9 @@ const clinicPoints = {
 };
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
+const storeMap = $('#store-map');
+const zoomOut = $('[data-map-zoom="out"]');
+const zoomIn = $('[data-map-zoom="in"]');
 const menuToggle = $('#menu-toggle');
 const mobileHeader = matchMedia('(max-width: 1050px)');
 function setMenuOpen(open) {
@@ -347,7 +360,10 @@ let selectedRegion = '';
 let storePage = 1;
 let previousStoreList;
 let mapFrame = nationwideView;
+let mapTarget = nationwideView;
+let mapZoomBounds = nationwideView;
 let mapAnimation;
+let mapPinch;
 function cardReviews(entries) {
   return entries.map(([photo, quote, attribution]) => `<figure class="review"><img src="${assets + photo}" alt="" loading="lazy"><figcaption><p>“${quote}”</p><small>${attribution}</small></figcaption></figure>`).join('');
 }
@@ -384,33 +400,90 @@ function stockPortrait(index) {
   portrait.setAttribute('aria-hidden','true');
   return portrait;
 }
+function applyMapFrame(svg,frame) {
+  mapFrame = frame;
+  svg.setAttribute('viewBox',frame.join(' '));
+  const pins = svg.querySelector('.map-pins');
+  if (pins) {
+    const scale = frame[2]/metroView[2];
+    pins.style.opacity = String(Math.max(0,Math.min(1,1-(scale-1)*.65)));
+    pins.querySelectorAll('.map-pin-shape').forEach(pin => pin.setAttribute('transform','scale(' + Math.min(2,scale) + ')'));
+  }
+}
+function updateMapZoomButtons() {
+  zoomOut.setAttribute('aria-disabled',String(mapTarget[2] >= mapZoomBounds[2]-.01));
+  zoomIn.setAttribute('aria-disabled',String(mapTarget[2] <= mapZoomBounds[2]/2.4+.01));
+}
 function zoomMap(svg,target) {
   cancelAnimationFrame(mapAnimation);
   const start = mapFrame;
-  const pins = svg.querySelector('.map-pins');
-  const applyFrame = frame => {
-    mapFrame = frame;
-    svg.setAttribute('viewBox',frame.join(' '));
-    if (pins) {
-      const scale = frame[2]/metroView[2];
-      pins.style.opacity = String(Math.max(0,Math.min(1,1-(scale-1)*.65)));
-      pins.querySelectorAll('.map-pin-shape').forEach(pin => pin.setAttribute('transform','scale(' + Math.min(2,scale) + ')'));
-    }
-  };
-  applyFrame(start);
+  mapTarget = target;
+  updateMapZoomButtons();
+  applyMapFrame(svg,start);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || start.every((value,index) => value === target[index])) {
-    applyFrame(target);
+    applyMapFrame(svg,target);
     return;
   }
   const started = performance.now();
   function step(now) {
     const elapsed = Math.min(1,(now-started)/410);
     const eased = elapsed * elapsed * (3-2*elapsed);
-    applyFrame(start.map((value,index) => value + (target[index]-value)*eased));
+    applyMapFrame(svg,start.map((value,index) => value + (target[index]-value)*eased));
     if (elapsed < 1) mapAnimation = requestAnimationFrame(step);
   }
   mapAnimation = requestAnimationFrame(step);
 }
+function scaledMapFrame(frame,factor,anchor,position = anchor) {
+  const [left,top,width,height] = frame;
+  const [minX,minY,maxWidth,maxHeight] = mapZoomBounds;
+  const targetWidth = Math.max(maxWidth/2.4,Math.min(maxWidth,width*factor));
+  const targetHeight = targetWidth*maxHeight/maxWidth;
+  const x = Math.max(minX,Math.min(minX+maxWidth-targetWidth,anchor.x-(position.x-left)*targetWidth/width));
+  const y = Math.max(minY,Math.min(minY+maxHeight-targetHeight,anchor.y-(position.y-top)*targetHeight/height));
+  return [x,y,targetWidth,targetHeight];
+}
+function changeMapZoom(button,factor) {
+  if (button.getAttribute('aria-disabled') === 'true') return;
+  const [left,top,width,height] = mapTarget;
+  const center = {x:left+width/2,y:top+height/2};
+  zoomMap(storeMap.querySelector('svg'),scaledMapFrame(mapTarget,factor,center));
+}
+zoomOut.addEventListener('click',() => changeMapZoom(zoomOut,1.36));
+zoomIn.addEventListener('click',() => changeMapZoom(zoomIn,1/1.36));
+function readMapPinch(touches,inverse) {
+  const a = touches[0];
+  const b = touches[1];
+  const midpoint = new DOMPoint((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2).matrixTransform(inverse);
+  return {midpoint,distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+}
+storeMap.addEventListener('touchstart',event => {
+  if (event.touches.length < 2) return;
+  event.preventDefault();
+  mapPinch = undefined;
+  const svg = storeMap.querySelector('svg');
+  const matrix = svg?.getScreenCTM();
+  if (event.touches.length !== 2 || !matrix) return;
+  cancelAnimationFrame(mapAnimation);
+  mapTarget = mapFrame;
+  updateMapZoomButtons();
+  const inverse = matrix.inverse();
+  mapPinch = {svg,inverse,frame:mapFrame,...readMapPinch(event.touches,inverse)};
+},{passive:false});
+storeMap.addEventListener('touchmove',event => {
+  if (event.touches.length < 2) return;
+  event.preventDefault();
+  if (!mapPinch || event.touches.length !== 2) return;
+  const {midpoint,distance} = readMapPinch(event.touches,mapPinch.inverse);
+  if (!distance) return;
+  mapTarget = scaledMapFrame(mapPinch.frame,mapPinch.distance/distance,mapPinch.midpoint,midpoint);
+  applyMapFrame(mapPinch.svg,mapTarget);
+  updateMapZoomButtons();
+},{passive:false});
+function endMapPinch() {
+  mapPinch = undefined;
+}
+storeMap.addEventListener('touchend',endMapPinch);
+storeMap.addEventListener('touchcancel',endMapPinch);
 function regionView(clinic) {
   if (!selectedRegion) return nationwideView;
   const points = stockistCandidates.filter(item => item.region === selectedRegion).map(item => clinicPoints[item.id]);
@@ -463,12 +536,15 @@ function placeClinicLabels(items,visible,view,fontSize) {
   }
   return labels;
 }
-function renderMap(clinic,matches) {
-  const map = $('#store-map');
+function renderMap(clinic,matches,resetMap) {
+  const map = storeMap;
   const focused = document.activeElement?.matches(':focus-visible') ? document.activeElement.dataset : null;
   const metro = metroRegions.has(selectedRegion);
   const zoomed = Boolean(selectedRegion);
   const view = regionView(clinic);
+  const newView = resetMap || view.some((value,index) => value !== mapZoomBounds[index]);
+  mapZoomBounds = view;
+  endMapPinch();
   $('#map-extent').textContent = selectedRegion || '전국';
   $('#map-reset').hidden = !zoomed;
   $('#map-note').textContent = zoomed ? '지점 위치는 예시입니다.' : '지역을 선택하면 지점이 표시됩니다.';
@@ -511,7 +587,7 @@ function renderMap(clinic,matches) {
   }).join('');
   const pinLayer = zoomed ? `<g class="map-pins${clinic ? ' has-selection' : ''}">${pins}${names}</g>` : '';
   map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${selectedRegion || '전국'} 예시 지도">${provinces}${badges}${pinLayer}</svg>`;
-  zoomMap(map.querySelector('svg'),view);
+  zoomMap(map.querySelector('svg'),newView ? view : mapTarget);
   if (focused?.mapStore || focused?.mapRegion) {
     const next = focused.mapStore
       ? map.querySelector('[data-map-store="' + focused.mapStore + '"]')
@@ -524,7 +600,7 @@ function selectRegion(region) {
   selectedStore = undefined;
   storePage = 1;
   previousStoreList = undefined;
-  renderStock();
+  renderStock(true);
 }
 function selectMapStore(id,fromList = false) {
   const store = stockistCandidates.find(item => item.id === id);
@@ -532,13 +608,13 @@ function selectMapStore(id,fromList = false) {
   if (!selectedStore) previousStoreList = {region:selectedRegion,page:storePage,store:store.id};
   selectedRegion = store.region;
   selectedStore = store.id;
-  renderStock();
+  renderStock(true);
   if (!fromList) return;
   const detail = $('#store-detail');
   const bounds = detail.getBoundingClientRect();
   if (bounds.bottom < 0 || bounds.top > innerHeight) detail.scrollIntoView({block:'nearest'});
 }
-function renderStock() {
+function renderStock(resetMap = false) {
   const query = $('#store-filter').value.trim().replace(/\s+/g,'');
   const searched = stockistCandidates.filter(clinic =>
     [clinic.name,clinic.director,clinic.region,clinic.address].join(' ').replace(/\s+/g,'').includes(query));
@@ -585,7 +661,7 @@ function renderStock() {
   list.hidden = Boolean(clinic);
   if (active) list.querySelector('[data-store="' + active + '"]')?.focus({preventScroll:true});
   const card = $('#store-detail');
-  renderMap(clinic,searched);
+  renderMap(clinic,searched,resetMap);
   card.replaceChildren();
   card.hidden = !clinic;
   if (!clinic) return;
@@ -702,7 +778,7 @@ document.addEventListener('click', event => {
     if (button.id === 'map-reset') $('#store-regions [data-region=""]').focus({preventScroll:true});
   }
 });
-$('#store-map').addEventListener('keydown',event => {
+storeMap.addEventListener('keydown',event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const pin = event.target.closest('[data-map-store]');
   if (pin) {
