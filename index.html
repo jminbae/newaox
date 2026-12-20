@@ -137,6 +137,7 @@
   .map .clinic-label{fill:#163a50;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.6;stroke-linejoin:round;cursor:pointer}
   .map .map-pins.has-selection .clinic-label:not(.active){fill:#58768b;font-weight:450}
   .map .clinic-label.active{fill:#0a3049;font-weight:750}
+  .map .clinic-label-guide{stroke:#91afc1;stroke-width:.75;vector-effect:non-scaling-stroke;pointer-events:none}
   .store-sidebar{min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #d8e7f0;border-radius:6px}
   .store-sidebar [hidden]{display:none!important}
   .store-card{display:flex;flex-direction:column;min-height:0}
@@ -158,6 +159,12 @@
   .store-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px;border-bottom:1px solid #e3ecf2}
   .store-list-head h2{font:500 19px/1.4 "Malgun Gothic",sans-serif;letter-spacing:-.035em}
   #store-results{font-size:13px;color:#50687e}
+  .store-pagination{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid #e3ecf2;color:#50687e;font-size:13px}
+  .store-pagination button{min-height:44px;padding:0 5px;background:transparent;border:0;color:#214c68;font-size:13px}
+  .store-pagination button:first-child{justify-self:start}
+  .store-pagination button:last-child{justify-self:end}
+  .store-pagination button:disabled{opacity:.4;cursor:default}
+  .store-pagination button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px}
   .store-list .store-option:last-child{border-bottom:0;border-radius:0 0 5px 5px}
   .store-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;width:100%;text-align:left;border:0;border-bottom:1px solid #e8eff4;padding:10px 20px;background:#fff;font-size:14px;line-height:1.42}
   .store-option::after{content:"›";color:#48667d;font-size:19px;flex:none}
@@ -240,6 +247,11 @@
         <aside class="store-sidebar" aria-label="지점 안내">
           <div class="store-list-head" id="store-list-head"><h2 id="store-list-title">전체 지점</h2><small id="store-results" aria-live="polite"></small></div>
           <div class="store-list" id="store-list"></div>
+          <nav class="store-pagination" id="store-pagination" aria-label="지점 목록 페이지" hidden>
+            <button type="button" data-store-page="-1">← 이전</button>
+            <span id="store-page-number" aria-live="polite"></span>
+            <button type="button" data-store-page="1">다음 →</button>
+          </nav>
           <article class="store-card" id="store-detail" aria-live="polite" hidden></article>
         </aside>
       </div>
@@ -303,6 +315,8 @@ const badgeOffsets = {서울:[-8,-21],인천:[-36,3],경기:[25,12],강원:[14,-
 const metroRegions = new Set(['서울','경기','인천']);
 const nationwideView = [42,0,540,474];
 const metroView = [202,77,89,78];
+const metroDetailViews = {서울:[211,87,72,63], 경기:[208,85,78,68]};
+const storesPerPage = 10;
 // Illustrative positions, separated for readability. They do not identify real clinic locations.
 const clinicPoints = {
   1:[248,113], 2:[244,133], 3:[254,122], 4:[251,105], 5:[356,245], 6:[239,110],
@@ -330,6 +344,8 @@ document.addEventListener('keydown',event => {
 let selectedProduct = 0;
 let selectedStore;
 let selectedRegion = '';
+let storePage = 1;
+let previousStoreList;
 let mapFrame = nationwideView;
 let mapAnimation;
 function cardReviews(entries) {
@@ -395,15 +411,26 @@ function zoomMap(svg,target) {
   }
   mapAnimation = requestAnimationFrame(step);
 }
-function regionView() {
+function regionView(clinic) {
   if (!selectedRegion) return nationwideView;
-  if (metroRegions.has(selectedRegion)) return metroView;
   const points = stockistCandidates.filter(item => item.region === selectedRegion).map(item => clinicPoints[item.id]);
-  const x = points.reduce((sum,point) => sum+point[0],0)/points.length;
-  const y = points.reduce((sum,point) => sum+point[1],0)/points.length;
-  return [x-44.5,y-39,89,78];
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([,y]) => y);
+  const centerX = (Math.min(...xs)+Math.max(...xs))/2;
+  const centerY = (Math.min(...ys)+Math.max(...ys))/2;
+  const frame = metroDetailViews[selectedRegion] || (metroRegions.has(selectedRegion) ? metroView : [centerX-44.5,centerY-39,89,78]);
+  if (!clinic) return frame;
+  const [left,top,width,height] = frame;
+  const [x,y] = clinicPoints[clinic.id];
+  const pan = (start,size,position,coordinates,margin) => {
+    const desired = start + (position-start-size/2)*.45;
+    const minimum = Math.max(...coordinates)+margin-size;
+    const maximum = Math.min(...coordinates)-margin;
+    return Math.min(maximum,Math.max(minimum,desired));
+  };
+  return [pan(left,width,x,xs,12),pan(top,height,y,ys,5),width,height];
 }
-function placeClinicLabels(items,visible,view) {
+function placeClinicLabels(items,visible,view,fontSize) {
   const [left,top,width,height] = view;
   const right = left+width;
   const bottom = top+height;
@@ -411,12 +438,16 @@ function placeClinicLabels(items,visible,view) {
   const labels = {};
   for (const item of items) {
     const [x,y] = clinicPoints[item.id];
-    const w = item.name.length*2.22+1;
-    const offsets = [[2.8,-4.2],[-w-2.8,-4.2],[2.8,2],[-w-2.8,2]];
-    for (const gap of [5,8,11,14,18]) {
-      offsets.push([-w/2,-gap-3],[-w/2,gap],[gap,-2],[-w-gap,-2],[gap,-gap],[-w-gap,gap]);
+    const w = item.name.length*fontSize + .5;
+    const h = fontSize*1.3;
+    const offsets = [];
+    for (const gap of [2.15,3.4,4.8,6.5,9]) {
+      offsets.push([gap,-h/2],[-w-gap,-h/2],[-w/2,-gap-h],[-w/2,gap],
+        [gap,-h],[-w-gap,-h],[gap,0],[-w-gap,0],
+        [-w*.25,-gap-h],[-w*.75,-gap-h],[-w*.25,gap],[-w*.75,gap],
+        [gap,-gap-h*.7],[-w-gap,-gap-h*.7],[gap,gap-h*.3],[-w-gap,gap-h*.3]);
     }
-    const candidates = offsets.map(([dx,dy]) => [x+dx,y+dy,w,3.2]);
+    const candidates = offsets.map(([dx,dy]) => [x+dx,y+dy,w,h]);
     const available = candidates.filter(([a,b,w,h]) => a>=left+1 && b>=top+1 && a+w<=right-1 && b+h<=bottom-1);
     const label = available.find(([a,b,w,h]) =>
       !occupied.some(([c,d,j,k]) => a<c+j+.6 && a+w+.6>c && b<d+k+.6 && b+h+.6>d) &&
@@ -425,7 +456,10 @@ function placeClinicLabels(items,visible,view) {
         return px>a-1.6 && px<a+w+1.6 && py>b-1.6 && py<b+h+1.6;
       })
     );
-    if (label) { occupied.push(label); labels[item.id]=[label[0],label[1]+2.25]; }
+    if (label) {
+      occupied.push(label);
+      labels[item.id] = label;
+    }
   }
   return labels;
 }
@@ -434,7 +468,7 @@ function renderMap(clinic,matches) {
   const focused = document.activeElement?.matches(':focus-visible') ? document.activeElement.dataset : null;
   const metro = metroRegions.has(selectedRegion);
   const zoomed = Boolean(selectedRegion);
-  const view = regionView();
+  const view = regionView(clinic);
   $('#map-extent').textContent = selectedRegion || '전국';
   $('#map-reset').hidden = !zoomed;
   $('#map-note').textContent = zoomed ? '지점 위치는 예시입니다.' : '지역을 선택하면 지점이 표시됩니다.';
@@ -450,9 +484,14 @@ function renderMap(clinic,matches) {
     const [dx,dy] = badgeOffsets[region] || [0,0];
     return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" transform="translate(${x+dx} ${y+dy})" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><g class="map-badge"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g>`;
   }).join('');
-  const visibleStores = zoomed ? matches.filter(item => item.region === selectedRegion || (metro && metroRegions.has(item.region))) : [];
+  const visibleStores = zoomed ? matches.filter(item => {
+    if (item.region === selectedRegion) return true;
+    const [x,y] = clinicPoints[item.id];
+    return metro && metroRegions.has(item.region) && x>view[0]+2 && x<view[0]+view[2]-2 && y>view[1]+2 && y<view[1]+view[3]-2;
+  }) : [];
   const namedStores = visibleStores.filter(item => item.region === selectedRegion);
-  const labels = placeClinicLabels(namedStores,visibleStores,view);
+  const fontSize = 2.15 * view[2]/metroView[2];
+  const labels = placeClinicLabels(namedStores,visibleStores,view,fontSize);
   const pins = visibleStores.map(item => {
     const [x,y] = clinicPoints[item.id];
     const current = item.id === clinic?.id;
@@ -461,7 +500,14 @@ function renderMap(clinic,matches) {
   }).join('');
   const names = namedStores.map(item => {
     const label = labels[item.id];
-    return label ? `<text class="clinic-label${item.id === clinic?.id ? ' active' : ''}" data-map-store="${item.id}" x="${label[0]}" y="${label[1]}" font-size="2.2">${item.name}</text>` : '';
+    if (!label) return '';
+    const [left,top,width,height] = label;
+    const [x,y] = clinicPoints[item.id];
+    const dx = Math.max(left,Math.min(x,left+width))-x;
+    const dy = Math.max(top,Math.min(y,top+height))-y;
+    const distance = Math.hypot(dx,dy);
+    const guide = distance > 4.8 ? `<line class="clinic-label-guide" x1="${x+2.8*dx/distance}" y1="${y+2.8*dy/distance}" x2="${x+dx}" y2="${y+dy}"/>` : '';
+    return guide + `<text class="clinic-label${item.id === clinic?.id ? ' active' : ''}" data-map-store="${item.id}" x="${left}" y="${top+fontSize}" font-size="${fontSize}">${item.name}</text>`;
   }).join('');
   const pinLayer = zoomed ? `<g class="map-pins${clinic ? ' has-selection' : ''}">${pins}${names}</g>` : '';
   map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${selectedRegion || '전국'} 예시 지도">${provinces}${badges}${pinLayer}</svg>`;
@@ -473,12 +519,21 @@ function renderMap(clinic,matches) {
     (next || $('#store-regions [data-region="' + selectedRegion + '"]'))?.focus({preventScroll:true});
   }
 }
-function selectMapStore(id) {
+function selectRegion(region) {
+  selectedRegion = region;
+  selectedStore = undefined;
+  storePage = 1;
+  previousStoreList = undefined;
+  renderStock();
+}
+function selectMapStore(id,fromList = false) {
   const store = stockistCandidates.find(item => item.id === id);
-  if (!store) return;
+  if (!store || store.id === selectedStore) return;
+  if (!selectedStore) previousStoreList = {region:selectedRegion,page:storePage,store:store.id};
   selectedRegion = store.region;
   selectedStore = store.id;
   renderStock();
+  if (!fromList) return;
   const detail = $('#store-detail');
   const bounds = detail.getBoundingClientRect();
   if (bounds.bottom < 0 || bounds.top > innerHeight) detail.scrollIntoView({block:'nearest'});
@@ -495,11 +550,20 @@ function renderStock() {
   selectedStore = clinic?.id;
   const results = $('#store-results');
   results.textContent = matches.length + '곳';
+  const pageCount = Math.max(1,Math.ceil(matches.length/storesPerPage));
+  storePage = Math.min(storePage,pageCount);
+  const start = (storePage-1)*storesPerPage;
+  const pagination = $('#store-pagination');
+  pagination.hidden = Boolean(clinic) || pageCount === 1;
+  $('#store-page-number').textContent = storePage + ' / ' + pageCount;
+  const [previousPage,nextPage] = pagination.querySelectorAll('button');
+  previousPage.disabled = storePage === 1;
+  nextPage.disabled = storePage === pageCount;
   $('#store-list-title').textContent = selectedRegion ? selectedRegion + ' 지점' : '전체 지점';
   $('#store-list-head').hidden = Boolean(clinic);
   const list = $('#store-list');
   const active = document.activeElement?.dataset.store;
-  list.replaceChildren(...matches.map(item => {
+  list.replaceChildren(...matches.slice(start,start+storesPerPage).map(item => {
     const button = document.createElement('button');
     button.className = 'store-option';
     button.dataset.store = item.id;
@@ -530,8 +594,8 @@ function renderStock() {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'textlink';
-  back.dataset.storeList = singleRegion ? 'all' : '';
-  back.textContent = singleRegion ? '← 전체 지점' : '← 지점 목록';
+  back.dataset.storeList = singleRegion && !previousStoreList ? 'all' : '';
+  back.textContent = back.dataset.storeList === 'all' ? '← 전체 지점' : '← 지점 목록';
   const name = document.createElement('h3');
   name.textContent = clinic.name;
   const address = document.createElement('p');
@@ -573,23 +637,32 @@ document.addEventListener('click', event => {
   if (menuLink && menuLink.hash === location.hash) show(menuLink.dataset.view);
   const mapRegion = event.target.closest('[data-map-region]');
   if (mapRegion) {
-    selectedRegion = mapRegion.dataset.mapRegion;
-    selectedStore = undefined;
-    renderStock();
+    selectRegion(mapRegion.dataset.mapRegion);
     return;
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const {view,product,story,store,region,column,storeList} = button.dataset;
+  const {view,product,story,store,region,column,storeList,storePage:pageStep} = button.dataset;
+  if (pageStep !== undefined) {
+    storePage += Number(pageStep);
+    renderStock();
+    if (button.disabled) $('#store-pagination button:not(:disabled)')?.focus({preventScroll:true});
+  }
   if (storeList !== undefined) {
-    const previous = selectedStore;
+    const previous = previousStoreList?.store || selectedStore;
     selectedStore = undefined;
-    if (storeList === 'all') {
+    if (previousStoreList) {
+      selectedRegion = previousStoreList.region;
+      storePage = previousStoreList.page;
+      previousStoreList = undefined;
+    } else if (storeList === 'all') {
       selectedRegion = '';
+      storePage = 1;
       $('#store-filter').value = '';
     }
     renderStock();
-    $('#store-list [data-store="' + previous + '"]')?.focus({preventScroll:true});
+    const returnTarget = $('#store-list [data-store="' + previous + '"]') || $('#store-list [data-store]');
+    returnTarget?.focus({preventScroll:true});
   }
   if (view) show(view);
   if (product !== undefined) {
@@ -622,12 +695,10 @@ document.addEventListener('click', event => {
     show('column');
   }
   if (store !== undefined) {
-    selectMapStore(store);
+    selectMapStore(store,true);
   }
   if (region !== undefined) {
-    selectedRegion = region;
-    selectedStore = undefined;
-    renderStock();
+    selectRegion(region);
     if (button.id === 'map-reset') $('#store-regions [data-region=""]').focus({preventScroll:true});
   }
 });
@@ -642,12 +713,12 @@ $('#store-map').addEventListener('keydown',event => {
   const badge = event.target.closest('[data-map-region]');
   if (!badge) return;
   event.preventDefault();
-  selectedRegion = badge.dataset.mapRegion;
-  selectedStore = undefined;
-  renderStock();
+  selectRegion(badge.dataset.mapRegion);
 });
 $('#store-filter').addEventListener('input',() => {
   selectedStore = undefined;
+  storePage = 1;
+  previousStoreList = undefined;
   renderStock();
 });
 function showFromHash() {
