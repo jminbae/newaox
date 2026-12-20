@@ -136,17 +136,14 @@
   .store-card-copy h3{font-size:clamp(22px,2.6vw,36px);font-weight:550}
   .store-address{margin:18px 0 22px;padding:14px 0;border-block:1px solid #d7e5ee;line-height:1.65;word-break:keep-all}
   .store-address small{display:block;color:#516d83;font-size:12px}
-  .profile-dialog{width:min(460px,calc(100% - 32px));padding:0;max-height:calc(100% - 40px);border:1px solid #d3e1ec;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 25px 85px #061a3950}
-  .profile-dialog::backdrop{background:#071a2b85}
-  .profile-dialog-body{position:relative;padding:24px clamp(19px,5vw,30px) 28px}
-  .profile-dialog-close{position:absolute;top:12px;right:12px;width:38px;height:38px;background:#edf5fa;border:0;border-radius:50%;font-size:23px;line-height:1;color:#21435c}
-  .profile-dialog-head{display:flex;align-items:center;gap:14px;padding-right:36px;margin-bottom:17px}
+  .branch-profile{display:flex;align-items:flex-start;gap:13px;margin:0 0 22px}
+  .branch-profile div:last-child{min-width:0}
+  .branch-profile strong{display:block;font-weight:600;line-height:1.4}
   .profile-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e5eff6}
   .profile-avatar .store-portrait{width:80px;height:64px;margin-left:-8px;aspect-ratio:auto}
-  .profile-dialog h2{font-family:inherit;font-weight:550;font-size:23px;margin:3px 0;letter-spacing:-.055em}
-  .profile-dialog .profile-caption{font-size:12px;color:#4e6c84}
-  .profile-dialog blockquote{margin:7px 0 0;font-size:17px;line-height:1.65;word-break:keep-all}
-  .profile-philosophy{padding:16px;border-radius:9px;background:#eff6fa}
+  .branch-profile small{font-size:12px;color:#4e6c84}
+  .branch-profile blockquote{margin:4px 0 0;font-size:15px;line-height:1.55;word-break:keep-all}
+  .branch-link{display:inline-block;color:#214c68;text-decoration-thickness:1px;text-underline-offset:4px;padding:6px 0}
   .store-card-empty{padding:26px;color:#50687e}
   .store-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px;border-bottom:1px solid #e3ecf2}
   .store-list-head h2{font:500 19px/1.4 "Malgun Gothic",sans-serif;letter-spacing:-.035em}
@@ -246,17 +243,16 @@
   <section class="area" data-screen="column" hidden>
     <button class="textlink" data-view="columns">← Column</button><hr class="fine-rule"><div class="split"><img id="column-photo" class="story-photo" alt=""><article class="interview-copy"><small id="column-topic"></small><h1 id="column-title"></h1><p class="intro" id="column-body"></p><small class="byline">예시 칼럼</small></article></div>
   </section>
+  <section class="area page-narrow" data-screen="clinic" hidden>
+    <a href="#stockists" class="textlink">← 판매처 찾기</a>
+    <hr class="fine-rule">
+    <small>가상 병원 홈페이지</small>
+    <h1 class="page-title" id="clinic-page-name"></h1>
+    <p class="intro" id="clinic-page-address"></p>
+    <hr class="fine-rule">
+    <div id="clinic-page-profile"></div>
+  </section>
 </main>
-<dialog class="profile-dialog" id="store-profile" aria-labelledby="profile-name">
-  <div class="profile-dialog-body">
-    <form method="dialog"><button type="submit" class="profile-dialog-close" aria-label="프로필 닫기" autofocus>×</button></form>
-    <div class="profile-dialog-head">
-      <div class="profile-avatar" id="profile-photo"></div>
-      <div><small class="profile-caption">가상 원장 프로필</small><h2 id="profile-name"></h2><p class="profile-caption" id="profile-clinic"></p></div>
-    </div>
-    <div class="profile-philosophy"><small class="profile-caption">피부 관리 철학</small><blockquote id="profile-quote"></blockquote></div>
-  </div>
-</dialog>
 <footer class="footer"><div><strong>AOX PentaXield</strong><small>주식회사 디에이치랩스컴퍼니</small></div><div class="inline-controls" aria-label="개편 미리보기"><button class="textlink" data-view="interviews">AOX Interview</button><button class="textlink" data-view="stockists">판매처 찾기</button></div><a href="https://www.instagram.com/aoxpentaxield.official/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
 <script src="stockist-candidates.js"></script>
 <script src="korea-regions.js"></script>
@@ -323,7 +319,7 @@ const regions = [...new Set(stockistCandidates.map(clinic => clinic.region))];
 $('#store-regions').innerHTML = ['',...regions].map(region => `<button class="pill" data-region="${region}">${region || '전체'}</button>`).join('');
 function show(view) {
   all('[data-screen]').forEach(section => { section.hidden = section.dataset.screen !== view; });
-  const menuView = view === 'interview' ? 'interviews' : view;
+  const menuView = {interview:'interviews',clinic:'stockists'}[view] || view;
   all('.nav a[data-view]').forEach(link => {
     if (link.dataset.view === menuView) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -507,24 +503,30 @@ function renderStock() {
   const addressLabel = document.createElement('small');
   addressLabel.textContent = '주소';
   address.append(addressLabel,clinic.address);
-  const profile = document.createElement('button');
-  profile.className = 'pill';
-  profile.type = 'button';
-  profile.dataset.openProfile = clinic.id;
-  profile.setAttribute('aria-haspopup','dialog');
-  profile.textContent = '원장 프로필 보기 →';
-  copy.append(back,name,address,profile);
+  const homepage = document.createElement('a');
+  homepage.className = 'branch-link';
+  homepage.href = '#clinic-' + clinic.id;
+  homepage.textContent = '홈페이지 바로가기 →';
+  copy.append(back,name,address,branchProfile(clinic),homepage);
   card.append(copy);
   if (active) back.focus({preventScroll:true});
 }
-function openProfile(id) {
-  const clinic = stockistCandidates.find(candidate => candidate.id === id);
-  if (!clinic) return;
-  $('#profile-photo').replaceChildren(stockPortrait(clinic.portrait));
-  $('#profile-name').textContent = clinic.director;
-  $('#profile-clinic').textContent = clinic.name;
-  $('#profile-quote').textContent = '“' + clinic.philosophy + '”';
-  $('#store-profile').showModal();
+function branchProfile(clinic) {
+  const profile = document.createElement('section');
+  profile.className = 'branch-profile';
+  const avatar = document.createElement('div');
+  avatar.className = 'profile-avatar';
+  avatar.append(stockPortrait(clinic.portrait));
+  const copy = document.createElement('div');
+  const director = document.createElement('strong');
+  director.textContent = clinic.director + ' 원장';
+  const label = document.createElement('small');
+  label.textContent = '가상 프로필 · 피부 철학';
+  const philosophy = document.createElement('blockquote');
+  philosophy.textContent = '“' + clinic.philosophy + '”';
+  copy.append(director,label,philosophy);
+  profile.append(avatar,copy);
+  return profile;
 }
 document.addEventListener('click', event => {
   const pin = event.target.closest('[data-map-store]');
@@ -540,14 +542,13 @@ document.addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const {view,product,story,store,region,column,storeList,openProfile:profileId} = button.dataset;
+  const {view,product,story,store,region,column,storeList} = button.dataset;
   if (storeList !== undefined) {
     const previous = selectedStore;
     selectedStore = undefined;
     renderStock();
     $('#store-list [data-store="' + previous + '"]')?.focus({preventScroll:true});
   }
-  if (profileId !== undefined) openProfile(profileId);
   if (view) show(view);
   if (product !== undefined) {
     selectedProduct = Number(product);
@@ -588,9 +589,6 @@ document.addEventListener('click', event => {
     if (button.id === 'map-reset') $('#store-regions [data-region=""]').focus({preventScroll:true});
   }
 });
-$('#store-profile').addEventListener('click',event => {
-  if (event.target === event.currentTarget) event.currentTarget.close();
-});
 $('#store-map').addEventListener('keydown',event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const pin = event.target.closest('[data-map-store]');
@@ -612,7 +610,14 @@ $('#store-filter').addEventListener('input',() => {
 });
 function showFromHash() {
   const view = location.hash.slice(1);
-  if (['products','interviews','stockists','directors','columns','about','reviews'].includes(view)) show(view);
+  if (view.startsWith('clinic-')) {
+    const clinic = stockistCandidates.find(candidate => candidate.id === view.slice(7));
+    if (!clinic) { show('stockists'); return; }
+    $('#clinic-page-name').textContent = clinic.name;
+    $('#clinic-page-address').textContent = clinic.address;
+    $('#clinic-page-profile').replaceChildren(branchProfile(clinic));
+    show('clinic');
+  } else if (['products','interviews','stockists','directors','columns','about','reviews'].includes(view)) show(view);
   else if (!view) show('home');
 }
 window.addEventListener('hashchange',showFromHash);
