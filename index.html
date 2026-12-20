@@ -109,6 +109,10 @@
   .map-panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#aec9dd13 1px,transparent 1px),linear-gradient(90deg,#aec9dd13 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
   .map{position:relative;width:100%;height:100%;min-height:clamp(365px,42vw,535px)}
   .map svg{display:block;width:100%;height:100%}
+  .map-tools{position:absolute;z-index:1;top:14px;right:14px;display:flex;align-items:center;gap:8px}
+  .map-tools [hidden]{display:none}
+  .map-tools button{border:1px solid #82a4bd;border-radius:24px;background:#142f46;color:#e8f4fd;min-height:34px;padding:5px 11px;font-size:12px}
+  .map-tools span{color:#d7e7f3;font-size:12px}
   .map-note{position:absolute;left:18px;bottom:12px;color:#c5dae7;font-size:11px;pointer-events:none}
   .map .province{fill:#214663;stroke:#769cb6;stroke-width:.7;stroke-linejoin:round;fill-rule:evenodd}
   .map .province-active{fill:#477c9e;stroke:#a5d8ef;stroke-width:1.1}
@@ -120,28 +124,37 @@
   .map .map-region.active text{fill:#14354e}
   .map .map-region line{stroke:#88b3d1;stroke-width:.8}
   .map .map-region circle{fill:#c2ebff;stroke:#183b57;stroke-width:1}
-  .store-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #dae7ef;border-radius:12px;overflow:hidden}
+  .store-card{display:flex;flex-direction:column;justify-content:center;min-width:0;background:linear-gradient(150deg,#fbfdff,#eaf4fa);border:1px solid #dae7ef;border-radius:12px;overflow:hidden}
   .store-portrait{background-color:#e2edf4;background-image:url('stockist-portraits.png');background-repeat:no-repeat;background-size:600% 500%;background-position:var(--px) var(--py);aspect-ratio:5/4}
-  .store-card>.store-portrait{width:100%;flex:none}
-  .store-card-copy{padding:20px clamp(18px,3vw,32px) 25px}
+  .store-card-copy{padding:clamp(24px,5vw,50px)}
   .store-card-copy .candidate-state{display:block;margin-bottom:5px;font-size:12px;color:#52718a}
   .store-card-copy h3{font-size:clamp(22px,2.6vw,36px);font-weight:550}
-  .store-card-copy .store-attribution{font-size:12px;color:#50687e;margin-top:3px}
-  .store-card-copy blockquote{margin-top:16px;padding-top:14px;border-top:1px solid #e2edf3;font-size:clamp(15px,1.35vw,20px);line-height:1.62;letter-spacing:-.045em;word-break:keep-all}
+  .store-address{margin:18px 0 22px;padding:14px 0;border-block:1px solid #d7e5ee;line-height:1.65;word-break:keep-all}
+  .store-address small{display:block;color:#516d83;font-size:12px}
+  .profile-dialog{width:min(460px,calc(100% - 32px));padding:0;max-height:calc(100% - 40px);border:1px solid #d3e1ec;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 25px 85px #061a3950}
+  .profile-dialog::backdrop{background:#071a2b85}
+  .profile-dialog-body{position:relative;padding:24px clamp(19px,5vw,30px) 28px}
+  .profile-dialog-close{position:absolute;top:12px;right:12px;width:38px;height:38px;background:#edf5fa;border:0;border-radius:50%;font-size:23px;line-height:1;color:#21435c}
+  .profile-dialog-head{display:flex;align-items:center;gap:14px;padding-right:36px;margin-bottom:17px}
+  .profile-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e5eff6}
+  .profile-avatar .store-portrait{width:80px;height:64px;margin-left:-8px;aspect-ratio:auto}
+  .profile-dialog h2{font-family:inherit;font-weight:550;font-size:23px;margin:3px 0;letter-spacing:-.055em}
+  .profile-dialog .profile-caption{font-size:12px;color:#4e6c84}
+  .profile-dialog blockquote{margin:7px 0 0;font-size:17px;line-height:1.65;word-break:keep-all}
+  .profile-philosophy{padding:16px;border-radius:9px;background:#eff6fa}
   .store-card-empty{padding:26px;color:#50687e}
   .store-list-head{display:flex;align-items:end;justify-content:space-between;margin:28px 0 11px}
   .store-list-head h2{font:500 19px/1.4 "Malgun Gothic",sans-serif;letter-spacing:-.035em}
   #store-results{font-size:13px;color:#50687e}
   .store-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .store-option{display:flex;align-items:center;gap:12px;min-height:80px;min-width:0;width:100%;text-align:left;border:1px solid #dae6ed;border-radius:8px;padding:8px 11px;background:#fff;font-size:14px;line-height:1.42}
-  .store-option .store-portrait{width:62px;flex:0 0 62px;border-radius:5px}
   .store-option small{display:block;font-size:12px;color:#536d81;margin-top:4px}
   .store-option[aria-pressed=true]{background:#e6f2f9;border-color:#739bb8}
   @media(max-width:1050px){.header{grid-template-columns:1fr 1fr;height:auto;min-height:76px;gap:4px;padding-top:8px}.nav{grid-row:2;grid-column:1/-1;justify-content:center}.bag{grid-column:2;grid-row:1}}
   @media(max-width:840px){.hero{--hero:515px}}
   @media(max-width:600px){.hero{--hero:505px;padding:30px 7%;align-items:end}.hero-image{inset:0;width:100%;object-position:58% 46%}.hero::after{background:linear-gradient(0deg,#e6f2fafc 6%,#e6f2fac9 37%,transparent 76%)}.hero-copy p{margin:12px 0 18px}.catalog,.review-grid,.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split,.statement{grid-template-columns:1fr}.statement img{height:245px}.detail-portrait{max-width:290px}.review figcaption{padding:12px}.area{padding-inline:6%}}
   @media(max-width:600px){.hero-product{right:12%;top:2%;width:76%;height:55%}.hero h1{font-size:clamp(29px,8.4vw,42px)}}
-  @media(max-width:760px){.store-layout,.brand-break .area{grid-template-columns:1fr}.store-list{grid-template-columns:repeat(2,minmax(0,1fr))}.map{height:350px;min-height:0}.store-card{display:grid;grid-template-columns:minmax(100px,32%) minmax(0,1fr);align-items:start}.store-card>.store-portrait{margin:14px 0 0 14px;width:calc(100% - 14px);border-radius:7px}.store-card-copy{padding:14px 14px 16px}.store-card-copy blockquote{margin-top:8px;padding-top:8px}.store-card-empty{grid-column:1/-1}}
+  @media(max-width:760px){.store-layout,.brand-break .area{grid-template-columns:1fr}.store-list{grid-template-columns:repeat(2,minmax(0,1fr))}.map{height:350px;min-height:0}.store-card-copy{padding:20px}.store-address{margin:12px 0 15px;padding:9px 0}}
   @media(max-width:420px){.store-list{grid-template-columns:1fr}.store-heading .store-search{width:100%}.store-control{min-width:0}.map{height:305px}.store-option{min-height:68px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -196,7 +209,11 @@
       </div>
       <div class="regions" id="store-regions" aria-label="권역별 보기"></div>
       <div class="store-layout">
-        <div class="map-panel"><div class="map" id="store-map" aria-label="판매처 예시 지도"></div><small class="map-note">권역별 보기 · Natural Earth</small></div>
+        <div class="map-panel">
+          <div class="map-tools"><span id="map-extent" aria-live="polite">전국</span><button type="button" data-region="" id="map-reset" hidden>↖ 전국 보기</button></div>
+          <div class="map" id="store-map" aria-label="판매처 예시 지도"></div>
+          <small class="map-note">권역별 보기 · Natural Earth</small>
+        </div>
         <article class="store-card" id="store-detail" aria-live="polite"></article>
       </div>
       <div class="store-list-head"><h2>판매처 둘러보기</h2><small id="store-results" aria-live="polite"></small></div>
@@ -221,6 +238,16 @@
     <button class="textlink" data-view="columns">← Column</button><hr class="fine-rule"><div class="split"><img id="column-photo" class="story-photo" alt=""><article class="interview-copy"><small id="column-topic"></small><h1 id="column-title"></h1><p class="intro" id="column-body"></p><small class="byline">예시 칼럼</small></article></div>
   </section>
 </main>
+<dialog class="profile-dialog" id="store-profile" aria-labelledby="profile-name">
+  <div class="profile-dialog-body">
+    <form method="dialog"><button type="submit" class="profile-dialog-close" aria-label="프로필 닫기" autofocus>×</button></form>
+    <div class="profile-dialog-head">
+      <div class="profile-avatar" id="profile-photo"></div>
+      <div><small class="profile-caption">가상 원장 프로필</small><h2 id="profile-name"></h2><p class="profile-caption" id="profile-clinic"></p></div>
+    </div>
+    <div class="profile-philosophy"><small class="profile-caption">피부 관리 철학</small><blockquote id="profile-quote"></blockquote></div>
+  </div>
+</dialog>
 <footer class="footer"><div><strong>AOX PentaXield</strong><small>주식회사 디에이치랩스컴퍼니</small></div><div class="inline-controls" aria-label="개편 미리보기"><button class="textlink" data-view="interviews">AOX Interview</button><button class="textlink" data-view="stockists">판매처 찾기</button></div><a href="https://www.instagram.com/aoxpentaxield.official/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
 <script src="stockist-candidates.js"></script>
 <script src="korea-regions.js"></script>
@@ -249,11 +276,16 @@ const columns = [
 const regionCenters = {서울:[37.5665,126.978], 경기:[37.4138,127.5183], 대구:[35.8714,128.6014], 광주:[35.1595,126.8526], 대전:[36.3504,127.3845], 인천:[37.4563,126.7052], 울산:[35.5384,129.3114], 부산:[35.1796,129.0756], 경남:[35.2286,128.6811], 전북:[35.8242,127.148], 강원:[37.7519,128.8761]};
 const regionCodes = {서울:'KR-11', 경기:'KR-41', 대구:'KR-27', 광주:'KR-29', 대전:'KR-30', 인천:'KR-28', 울산:'KR-31', 부산:'KR-26', 경남:'KR-48', 전북:'KR-45', 강원:'KR-42'};
 const badgeOffsets = {서울:[-12,-28],인천:[-43,3],경기:[31,8],강원:[20,-12],대전:[-22,1],전북:[-26,-2],광주:[-24,13],대구:[29,-8],울산:[34,5],부산:[19,30],경남:[-24,16]};
+const metroRegions = new Set(['서울','경기','인천']);
+const nationwideView = [42,0,540,474];
+const metroView = [138,16,254,223];
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 let selectedProduct = 0;
 let selectedStore = stockistCandidates[0].id;
 let selectedRegion = '';
+let mapFrame = nationwideView;
+let mapAnimation;
 function cardReviews(entries) {
   return entries.map(([photo, quote, attribution]) => `<figure class="review"><img src="${assets + photo}" alt="" loading="lazy"><figcaption><p>“${quote}”</p><small>${attribution}</small></figcaption></figure>`).join('');
 }
@@ -290,9 +322,36 @@ function stockPortrait(index) {
   portrait.setAttribute('aria-hidden','true');
   return portrait;
 }
+function zoomMap(svg,target) {
+  cancelAnimationFrame(mapAnimation);
+  const start = mapFrame;
+  const badges = svg.querySelectorAll('.map-badge');
+  const applyFrame = frame => {
+    mapFrame = frame;
+    svg.setAttribute('viewBox',frame.join(' '));
+    const size = Math.max(.6,frame[2] / nationwideView[2]);
+    badges.forEach(badge => badge.setAttribute('transform','scale(' + size + ')'));
+  };
+  applyFrame(start);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || start.every((value,index) => value === target[index])) {
+    applyFrame(target);
+    return;
+  }
+  const started = performance.now();
+  function step(now) {
+    const elapsed = Math.min(1,(now-started)/410);
+    const eased = elapsed * elapsed * (3-2*elapsed);
+    applyFrame(start.map((value,index) => value + (target[index]-value)*eased));
+    if (elapsed < 1) mapAnimation = requestAnimationFrame(step);
+  }
+  mapAnimation = requestAnimationFrame(step);
+}
 function renderMap(clinic,matches) {
   const map = $('#store-map');
   const active = document.activeElement?.dataset.mapRegion;
+  const metro = metroRegions.has(selectedRegion);
+  $('#map-extent').textContent = metro ? '수도권' : '전국';
+  $('#map-reset').hidden = !metro;
   const point = ([lon,lat]) => [74+(lon-124.5)*68,22+(38.6-lat)*82];
   const provinces = koreaRegions.map(({code,rings}) => {
     const path = rings.map(ring => 'M' + ring.map(coordinate => point(coordinate).map(value => value.toFixed(1)).join(',')).join('L') + 'Z').join('');
@@ -300,18 +359,20 @@ function renderMap(clinic,matches) {
   }).join('');
   const badges = regions.map(region => {
     const count = matches.filter(candidate => candidate.region === region).length;
-    if (!count) return '';
+    if (!count || (metro && !metroRegions.has(region))) return '';
     const [x,y] = point([...regionCenters[region]].reverse());
     const [dx,dy] = badgeOffsets[region] || [0,0];
-    return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}"></line><circle cx="${x}" cy="${y}" r="3"></circle><g transform="translate(${x+dx} ${y+dy})"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g>`;
+    return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}"></line><circle cx="${x}" cy="${y}" r="3"></circle><g transform="translate(${x+dx} ${y+dy})"><g class="map-badge"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g></g>`;
   }).join('');
-  map.innerHTML = `<svg viewBox="42 0 540 474" aria-label="대한민국 권역별 예시 지도">${provinces}${badges}</svg>`;
-  if (active) map.querySelector('[data-map-region="' + active + '"]')?.focus();
+  map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${metro ? '수도권' : '대한민국'} 권역별 예시 지도">${provinces}${badges}</svg>`;
+  zoomMap(map.querySelector('svg'),metro ? metroView : nationwideView);
+  if (active) map.querySelector('[data-map-region="' + active + '"]')?.focus({preventScroll:true});
 }
 function renderStock() {
   const query = $('#store-filter').value.trim().replace(/\s+/g,'');
-  const matches = stockistCandidates.filter(clinic => (!selectedRegion || clinic.region === selectedRegion) &&
-    [clinic.name,clinic.director,clinic.region].join(' ').replace(/\s+/g,'').includes(query));
+  const searched = stockistCandidates.filter(clinic =>
+    [clinic.name,clinic.director,clinic.region,clinic.address].join(' ').replace(/\s+/g,'').includes(query));
+  const matches = searched.filter(clinic => !selectedRegion || clinic.region === selectedRegion);
   all('[data-region]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.region === selectedRegion)));
   const clinic = matches.find(item => item.id === selectedStore) || matches[0];
   selectedStore = clinic?.id;
@@ -326,15 +387,15 @@ function renderStock() {
     button.setAttribute('aria-pressed', String(item.id === selectedStore));
     const info = document.createElement('span');
     info.textContent = item.name;
-    const region = document.createElement('small');
-    region.textContent = item.region;
-    info.append(region);
-    button.append(stockPortrait(item.portrait),info);
+    const address = document.createElement('small');
+    address.textContent = item.address;
+    info.append(address);
+    button.append(info);
     return button;
   }));
   if (active) list.querySelector('[data-store="' + active + '"]')?.focus({preventScroll:true});
   const card = $('#store-detail');
-  renderMap(clinic,matches);
+  renderMap(clinic,searched);
   card.replaceChildren();
   if (!clinic) {
     const empty = document.createElement('p');
@@ -347,16 +408,31 @@ function renderStock() {
   copy.className = 'store-card-copy';
   const label = document.createElement('span');
   label.className = 'candidate-state';
-  label.textContent = clinic.region + ' · 가상 프로필';
+  label.textContent = clinic.region + ' · 지점 안내';
   const name = document.createElement('h3');
   name.textContent = clinic.name;
-  const attribution = document.createElement('p');
-  attribution.className = 'store-attribution';
-  attribution.textContent = clinic.director + ' · 피부 관리 철학';
-  const philosophy = document.createElement('blockquote');
-  philosophy.textContent = '“' + clinic.philosophy + '”';
-  copy.append(label,name,attribution,philosophy);
-  card.append(stockPortrait(clinic.portrait),copy);
+  const address = document.createElement('p');
+  address.className = 'store-address';
+  const addressLabel = document.createElement('small');
+  addressLabel.textContent = '가상 주소';
+  address.append(addressLabel,clinic.address);
+  const profile = document.createElement('button');
+  profile.className = 'pill';
+  profile.type = 'button';
+  profile.dataset.openProfile = clinic.id;
+  profile.setAttribute('aria-haspopup','dialog');
+  profile.textContent = '원장 프로필 보기 →';
+  copy.append(label,name,address,profile);
+  card.append(copy);
+}
+function openProfile(id) {
+  const clinic = stockistCandidates.find(candidate => candidate.id === id);
+  if (!clinic) return;
+  $('#profile-photo').replaceChildren(stockPortrait(clinic.portrait));
+  $('#profile-name').textContent = clinic.director;
+  $('#profile-clinic').textContent = clinic.name;
+  $('#profile-quote').textContent = '“' + clinic.philosophy + '”';
+  $('#store-profile').showModal();
 }
 document.addEventListener('click', event => {
   const menuLink = event.target.closest('.nav a[data-view]');
@@ -369,7 +445,8 @@ document.addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const {view,product,story,store,region,column} = button.dataset;
+  const {view,product,story,store,region,column,openProfile:profileId} = button.dataset;
+  if (profileId !== undefined) openProfile(profileId);
   if (view) show(view);
   if (product !== undefined) {
     selectedProduct = Number(product);
@@ -406,7 +483,14 @@ document.addEventListener('click', event => {
     const detail = $('#store-detail');
     if (detail.getBoundingClientRect().bottom < 0) detail.scrollIntoView({block:'center'});
   }
-  if (region !== undefined) { selectedRegion = region; renderStock(); }
+  if (region !== undefined) {
+    selectedRegion = region;
+    renderStock();
+    if (button.id === 'map-reset') $('#store-regions [data-region=""]').focus({preventScroll:true});
+  }
+});
+$('#store-profile').addEventListener('click',event => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
 });
 $('#store-map').addEventListener('keydown',event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;

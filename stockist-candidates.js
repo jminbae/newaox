@@ -1,243 +1,273 @@
-// Fictional sample profiles. Only regional counts are carried over.
+// Fictional clinic identities and street addresses.
 const stockistCandidates = [
   {
     "id": "1",
     "region": "서울",
-    "name": "소하결 스킨룸",
+    "name": "소하결피부과",
     "director": "한서온",
     "philosophy": "피부 관리가 오래가려면 내 생활에 들어올 수 있어야 해요. 매일 무리 없이 이어갈 한 가지부터 시작합니다.",
-    "portrait": 0
+    "portrait": 0,
+    "address": "서울특별시 강남구 윤슬서재길 19, 2층"
   },
   {
     "id": "2",
     "region": "경기",
-    "name": "온채움 스킨룸",
+    "name": "온채움피부과",
     "director": "윤도하",
     "philosophy": "무엇을 더할지 정하기 전에, 지금 하고 있는 관리를 얼마나 편하게 이어가는지 먼저 살펴봐요.",
-    "portrait": 1
+    "portrait": 1,
+    "address": "경기도 수원시 팔달구 별담마루로 32, 3층"
   },
   {
     "id": "3",
     "region": "경기",
-    "name": "결로움 스킨룸",
+    "name": "결로움피부과",
     "director": "김이담",
     "philosophy": "아침과 저녁의 피부 감각이 다를 수 있어요. 그날 느낀 변화를 한 번 더 들여다보는 데서 시작합니다.",
-    "portrait": 2
+    "portrait": 2,
+    "address": "경기도 성남시 분당구 푸른여백길 45, 4층"
   },
   {
     "id": "4",
     "region": "서울",
-    "name": "하루여백 스킨룸",
+    "name": "하루여백피부과",
     "director": "최가온",
     "philosophy": "계획을 빼곡하게 채우기보다 바쁜 날에도 놓치지 않을 순서를 함께 생각합니다.",
-    "portrait": 3
+    "portrait": 3,
+    "address": "서울특별시 광진구 서온뜰길 58, 5층"
   },
   {
     "id": "5",
     "region": "대구",
-    "name": "나린빛 스킨룸",
+    "name": "나린빛피부과",
     "director": "백서현",
     "philosophy": "같은 계절에도 각자 보내는 하루가 달라요. 실제 생활을 듣는 것이 관리의 첫 단계라고 생각합니다.",
-    "portrait": 4
+    "portrait": 4,
+    "address": "대구광역시 동구 달채움로 71, 6층"
   },
   {
     "id": "6",
     "region": "서울",
-    "name": "차분결 스킨룸",
+    "name": "차분결피부과",
     "director": "정유찬",
     "philosophy": "스킨케어는 잘하고 있는 일을 발견하는 데서도 시작해요. 이미 편하게 자리 잡은 습관을 존중합니다.",
-    "portrait": 5
+    "portrait": 5,
+    "address": "서울특별시 동작구 하루숲길 84, 2층"
   },
   {
     "id": "7",
     "region": "광주",
-    "name": "모은하루 스킨룸",
+    "name": "모은하루피부과",
     "director": "문태오",
     "philosophy": "여러 가지를 한꺼번에 바꾸면 무엇이 편해졌는지 알기 어려워요. 한 번에 한 가지씩 살펴봅니다.",
-    "portrait": 6
+    "portrait": 6,
+    "address": "광주광역시 동구 바람결빛길 97, 3층"
   },
   {
     "id": "8",
     "region": "경기",
-    "name": "잔빛결 스킨룸",
+    "name": "잔빛결피부과",
     "director": "박서안",
     "philosophy": "관리의 기준은 많을수록 좋은 게 아니에요. 내가 이해하고 기억할 수 있을 만큼 단순하게 두는 편입니다.",
-    "portrait": 7
+    "portrait": 7,
+    "address": "경기도 성남시 분당구 온날빛로 23, 4층"
   },
   {
     "id": "9",
     "region": "경기",
-    "name": "해온담 스킨룸",
+    "name": "해온담피부과",
     "director": "류지환",
     "philosophy": "기분 좋게 계속할 수 있는 루틴을 중요하게 생각해요. 사용하는 순간의 느낌도 온전히 들어봅니다.",
-    "portrait": 8
+    "portrait": 8,
+    "address": "경기도 구리시 고요이음길 36, 5층"
   },
   {
     "id": "10",
     "region": "서울",
-    "name": "소담온 스킨룸",
+    "name": "소담온피부과",
     "director": "신하은",
     "philosophy": "특별한 하루의 관리보다 평소에 어떤 생활을 하는지 먼저 이야기합니다.",
-    "portrait": 9
+    "portrait": 9,
+    "address": "서울특별시 강서구 가온별길 49, 6층"
   },
   {
     "id": "11",
     "region": "경기",
-    "name": "이음결 스킨룸",
+    "name": "이음결피부과",
     "director": "서진우",
     "philosophy": "모든 사람에게 맞는 한 가지 순서가 있다고 생각하지 않아요. 익숙한 생활 리듬에서 각자의 답을 찾아요.",
-    "portrait": 10
+    "portrait": 10,
+    "address": "경기도 안양시 동안구 이슬마루로 62, 2층"
   },
   {
     "id": "12",
     "region": "서울",
-    "name": "맑은여백 스킨룸",
+    "name": "맑은여백피부과",
     "director": "양다인",
     "philosophy": "관리하는 시간이 부담스럽지 않으면 좋겠어요. 바쁜 아침에도 손이 가는 단계부터 생각합니다.",
-    "portrait": 11
+    "portrait": 11,
+    "address": "서울특별시 강서구 여백정원길 75, 3층"
   },
   {
     "id": "13",
     "region": "대전",
-    "name": "담빛온 스킨룸",
+    "name": "담빛온피부과",
     "director": "권윤서",
     "philosophy": "작은 변화는 하루보다 한 주를 돌아볼 때 더 보일 때가 있어요. 조급해하지 않고 관찰하는 편입니다.",
-    "portrait": 12
+    "portrait": 12,
+    "address": "대전광역시 유성구 담빛여울로 88, 4층"
   },
   {
     "id": "14",
     "region": "서울",
-    "name": "노을결 스킨룸",
+    "name": "노을결피부과",
     "director": "이현결",
     "philosophy": "오늘의 상태와 늘 느끼는 상태를 구분해서 듣습니다. 그 차이가 다음 대화의 출발점이 됩니다.",
-    "portrait": 13
+    "portrait": 13,
+    "address": "서울특별시 용산구 노을나루길 101, 5층"
   },
   {
     "id": "15",
     "region": "경기",
-    "name": "바른여름 스킨룸",
+    "name": "바른여름피부과",
     "director": "임수안",
     "philosophy": "새로운 습관은 이미 하고 있는 일 옆에 붙여두면 자연스럽게 이어져요. 그렇게 무리 없는 순서를 찾습니다.",
-    "portrait": 14
+    "portrait": 14,
+    "address": "경기도 평택시 솔빛마루길 27, 6층"
   },
   {
     "id": "16",
     "region": "서울",
-    "name": "아침결 스킨룸",
+    "name": "아침결피부과",
     "director": "조민재",
     "philosophy": "피부에 대한 걱정은 사람마다 말하는 방식이 달라요. 먼저 각자가 느끼는 불편을 충분히 듣습니다.",
-    "portrait": 15
+    "portrait": 15,
+    "address": "서울특별시 관악구 은새벽로 40, 2층"
   },
   {
     "id": "17",
     "region": "경기",
-    "name": "결온재 스킨룸",
+    "name": "결온재피부과",
     "director": "차유하",
     "philosophy": "늘 같은 루틴을 지킬 필요는 없다고 생각해요. 평일과 주말에 이어가기 쉬운 방식부터 골라봅니다.",
-    "portrait": 16
+    "portrait": 16,
+    "address": "경기도 고양시 덕양구 나린봄길 53, 3층"
   },
   {
     "id": "18",
     "region": "인천",
-    "name": "물빛담 스킨룸",
+    "name": "물빛담피부과",
     "director": "오준온",
     "philosophy": "하루에 시간을 조금씩 내는 것이 한 번에 많은 시간을 쓰는 것보다 편하게 느껴질 때가 있어요.",
-    "portrait": 17
+    "portrait": 17,
+    "address": "인천광역시 연수구 물빛서정로 66, 4층"
   },
   {
     "id": "19",
     "region": "서울",
-    "name": "해솔결 스킨룸",
+    "name": "해솔결피부과",
     "director": "배선우",
     "philosophy": "거울로 보이는 모습만큼 피부에서 느끼는 감각도 중요하게 생각합니다.",
-    "portrait": 18
+    "portrait": 18,
+    "address": "서울특별시 강남구 해솔여백길 79, 5층"
   },
   {
     "id": "20",
     "region": "경기",
-    "name": "채움하루 스킨룸",
+    "name": "채움하루피부과",
     "director": "장여은",
     "philosophy": "오래 유지할 수 있는 관리는 대개 설명이 간단해요. 왜 이 단계를 하는지 스스로 말할 수 있으면 충분합니다.",
-    "portrait": 19
+    "portrait": 19,
+    "address": "경기도 광명시 너른아침길 92, 6층"
   },
   {
     "id": "21",
     "region": "서울",
-    "name": "눈부심결 스킨룸",
+    "name": "눈부심결피부과",
     "director": "강시온",
     "philosophy": "계절이 바뀔 때는 무엇을 늘릴지보다 뭐가 달라졌는지 먼저 보는 편입니다.",
-    "portrait": 20
+    "portrait": 20,
+    "address": "서울특별시 서대문구 은빛뜨락로 105, 2층"
   },
   {
     "id": "22",
     "region": "서울",
-    "name": "온기담 스킨룸",
+    "name": "온기담피부과",
     "director": "홍유담",
     "philosophy": "눈에 띄는 변화보다 오늘도 편하게 할 수 있는지에 마음을 더 둡니다.",
-    "portrait": 21
+    "portrait": 21,
+    "address": "서울특별시 송파구 조용한결길 31, 3층"
   },
   {
     "id": "23",
     "region": "울산",
-    "name": "새벽결 스킨룸",
+    "name": "새벽결피부과",
     "director": "전도겸",
     "philosophy": "관리의 목표는 각자 다를 수 있어요. 다른 사람의 루틴과 비교하기보다 내 기준을 만드는 걸 권합니다.",
-    "portrait": 22
+    "portrait": 22,
+    "address": "울산광역시 남구 달빛문득길 44, 4층"
   },
   {
     "id": "24",
     "region": "부산",
-    "name": "파도여백 스킨룸",
+    "name": "파도여백피부과",
     "director": "고나연",
     "philosophy": "햇빛을 많이 마주하는 날과 집에 머무는 날은 다르죠. 내가 보내는 하루를 먼저 그려봅니다.",
-    "portrait": 23
+    "portrait": 23,
+    "address": "부산광역시 남구 바다여백로 57, 5층"
   },
   {
     "id": "25",
     "region": "경기",
-    "name": "사이결 스킨룸",
+    "name": "사이결피부과",
     "director": "하서율",
     "philosophy": "빠뜨린 날이 있어도 다시 평소로 돌아갈 수 있어야 해요. 완벽함보다 반복하기 쉬운 루틴을 좋아합니다.",
-    "portrait": 24
+    "portrait": 24,
+    "address": "경기도 수원시 팔달구 아침사이길 70, 6층"
   },
   {
     "id": "26",
     "region": "경기",
-    "name": "느린아침 스킨룸",
+    "name": "느린아침피부과",
     "director": "구하람",
     "philosophy": "한 단계씩 돌아보면 줄여도 되는 것이 보일 때가 있어요. 여유가 생기는 것도 좋은 변화라고 생각합니다.",
-    "portrait": 25
+    "portrait": 25,
+    "address": "경기도 안양시 동안구 푸른정적길 83, 2층"
   },
   {
     "id": "27",
     "region": "경남",
-    "name": "푸른결재 스킨룸",
+    "name": "푸른결재피부과",
     "director": "남연수",
     "philosophy": "피부를 돌보는 일에도 쉬어 갈 여백이 필요해요. 편안한 속도를 찾는 게 중요합니다.",
-    "portrait": 26
+    "portrait": 26,
+    "address": "경상남도 창원시 성산구 결온누리로 96, 3층"
   },
   {
     "id": "28",
     "region": "전북",
-    "name": "연한빛 스킨룸",
+    "name": "연한빛피부과",
     "director": "송지호",
     "philosophy": "생활이 바뀌면 관리도 바뀔 수 있어요. 익숙한 습관을 그대로 가져갈 수 있는지 먼저 살펴봅니다.",
-    "portrait": 27
+    "portrait": 27,
+    "address": "전북특별자치도 전주시 덕진구 연빛정원길 22, 4층"
   },
   {
     "id": "29",
     "region": "대구",
-    "name": "따뜻한결 스킨룸",
+    "name": "따뜻한결피부과",
     "director": "황서이",
     "philosophy": "매일 쓰는 물건과 관리하는 장소를 살펴보면 꾸준히 이어 갈 힌트가 보여요.",
-    "portrait": 28
+    "portrait": 28,
+    "address": "대구광역시 중구 온결마당로 35, 5층"
   },
   {
     "id": "30",
     "region": "강원",
-    "name": "솔바람결 스킨룸",
+    "name": "솔바람결피부과",
     "director": "최이준",
     "philosophy": "무엇을 바를지 결정하기 전에 오늘 피부가 어떤 느낌이었는지 가볍게 돌아봅니다.",
-    "portrait": 29
+    "portrait": 29,
+    "address": "강원특별자치도 강릉시 바람서원길 48, 6층"
   }
 ];
