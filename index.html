@@ -115,7 +115,9 @@
   .regions .pill:hover,.regions .pill[aria-pressed=true]{background:#e1eef6;color:#193e57}
   .map-panel{position:relative;min-width:0;border:1px solid #d8e7f0;border-radius:6px;overflow:hidden;background:#e9f5fb;color:#18364a}
   .map{position:relative;width:100%;height:clamp(375px,42vw,535px);touch-action:pan-y}
+  .map[data-draggable=true]{touch-action:none;user-select:none}
   .map svg{display:block;width:100%;height:100%}
+  .map svg [hidden]{display:none}
   .map-tools{position:absolute;z-index:1;top:14px;right:14px;display:flex;align-items:center;gap:8px}
   .map-tools [hidden]{display:none}
   .map-tools button{border:1px solid #b5d4e7;border-radius:24px;background:#fff;color:#285776;min-height:34px;padding:5px 11px;font-size:12px}
@@ -127,6 +129,7 @@
   .map-zoom button[aria-disabled=false]:hover{background:#eef6fb}
   .map-zoom button:focus-visible{outline:2px solid #5087ad;outline-offset:-3px}
   .map-note{position:absolute;left:15px;bottom:11px;color:#42647a;font-size:11px;pointer-events:none;background:#f1f9fddf;padding:2px 6px;border-radius:5px}
+  @media(pointer:fine){.map-note{display:none}}
   .map .province{fill:#fff;stroke:#b7d2e2;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-rule:evenodd}
   .map .province-active{fill:#dceef9;stroke:#8fb9d5}
   .map .map-region,.map .map-store{cursor:pointer;outline:none}
@@ -158,7 +161,6 @@
   .branch-profile strong{display:block;font-size:14px;font-weight:600;line-height:1.4}
   .profile-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e5eff6}
   .profile-avatar .store-portrait{width:65px;height:52px;margin-left:-6.5px;aspect-ratio:auto}
-  .branch-profile small{font-size:12px;color:#4e6c84}
   .branch-profile blockquote{margin:3px 0 0;font-size:14px;line-height:1.55;word-break:keep-all}
   .branch-link{display:inline-block;color:#214c68;text-decoration-thickness:1px;text-underline-offset:4px;padding:6px 0}
   .store-card-empty{padding:26px;color:#50687e}
@@ -287,7 +289,6 @@
   <section class="area page-narrow" data-screen="clinic" hidden>
     <a href="#stockists" class="textlink">← 판매처 찾기</a>
     <hr class="fine-rule">
-    <small>가상 병원 홈페이지</small>
     <h1 class="page-title" id="clinic-page-name"></h1>
     <p class="intro" id="clinic-page-address"></p>
     <hr class="fine-rule">
@@ -329,11 +330,11 @@ const metroDetailViews = {서울:[211,87,72,63], 경기:[208,85,78,68]};
 const storesPerPage = 10;
 // Illustrative positions, separated for readability. They do not identify real clinic locations.
 const clinicPoints = {
-  1:[248,113], 2:[244,133], 3:[254,122], 4:[251,105], 5:[356,245], 6:[239,110],
-  7:[234,304], 8:[258,127], 9:[263,102], 10:[229,102], 11:[237,121], 12:[228,108],
-  13:[270,207], 14:[242,105], 15:[244,146], 16:[239,115], 17:[233,92], 18:[221,119],
-  19:[247,108], 20:[232,116], 21:[235,101], 22:[254,110], 23:[401,273], 24:[385,302],
-  25:[249,136], 26:[242,122], 27:[358,299], 28:[254,250], 29:[350,249], 30:[371,91]
+  1:[247,113], 2:[244,133], 3:[253,121], 4:[251,105], 5:[356,245], 6:[240,110],
+  7:[234,304], 8:[258,127], 9:[263,102], 10:[229,102], 11:[236,121], 12:[229,108],
+  13:[270,207], 14:[243,102], 15:[244,147], 16:[239,116], 17:[233,92], 18:[221,120],
+  19:[247,108], 20:[232,116], 21:[235,100], 22:[254,110], 23:[401,273], 24:[385,302],
+  25:[249,137], 26:[242,122], 27:[358,299], 28:[254,250], 29:[350,249], 30:[371,91]
 };
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
@@ -363,7 +364,8 @@ let mapFrame = nationwideView;
 let mapTarget = nationwideView;
 let mapZoomBounds = nationwideView;
 let mapAnimation;
-let mapPinch;
+let mapGesture;
+let mapStores = [];
 function cardReviews(entries) {
   return entries.map(([photo, quote, attribution]) => `<figure class="review"><img src="${assets + photo}" alt="" loading="lazy"><figcaption><p>“${quote}”</p><small>${attribution}</small></figcaption></figure>`).join('');
 }
@@ -406,19 +408,23 @@ function applyMapFrame(svg,frame) {
   const pins = svg.querySelector('.map-pins');
   if (pins) {
     const scale = frame[2]/metroView[2];
-    pins.style.opacity = String(Math.max(0,Math.min(1,1-(scale-1)*.65)));
     pins.querySelectorAll('.map-pin-shape').forEach(pin => pin.setAttribute('transform','scale(' + Math.min(2,scale) + ')'));
   }
 }
 function updateMapZoomButtons() {
   zoomOut.setAttribute('aria-disabled',String(mapTarget[2] >= mapZoomBounds[2]-.01));
-  zoomIn.setAttribute('aria-disabled',String(mapTarget[2] <= mapZoomBounds[2]/2.4+.01));
+  zoomIn.setAttribute('aria-disabled',String(mapTarget[2] <= mapMinimumWidth()+.01));
+  const draggable = Boolean(selectedRegion) || mapTarget[2] < nationwideView[2]-.01;
+  storeMap.dataset.draggable = String(draggable);
+  const note = draggable ? '한 손가락으로 지도 이동' : '두 손가락으로 확대';
+  if ($('#map-note').textContent !== note) $('#map-note').textContent = note;
 }
 function zoomMap(svg,target) {
   cancelAnimationFrame(mapAnimation);
   const start = mapFrame;
   mapTarget = target;
   updateMapZoomButtons();
+  updateMapStores(svg,target);
   applyMapFrame(svg,start);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || start.every((value,index) => value === target[index])) {
     applyMapFrame(svg,target);
@@ -433,13 +439,17 @@ function zoomMap(svg,target) {
   }
   mapAnimation = requestAnimationFrame(step);
 }
+function mapMinimumWidth() {
+  return selectedRegion ? mapZoomBounds[2]/2.4 : 90;
+}
 function scaledMapFrame(frame,factor,anchor,position = anchor) {
   const [left,top,width,height] = frame;
   const [minX,minY,maxWidth,maxHeight] = mapZoomBounds;
-  const targetWidth = Math.max(maxWidth/2.4,Math.min(maxWidth,width*factor));
+  const targetWidth = Math.max(mapMinimumWidth(),Math.min(maxWidth,width*factor));
   const targetHeight = targetWidth*maxHeight/maxWidth;
-  const x = Math.max(minX,Math.min(minX+maxWidth-targetWidth,anchor.x-(position.x-left)*targetWidth/width));
-  const y = Math.max(minY,Math.min(minY+maxHeight-targetHeight,anchor.y-(position.y-top)*targetHeight/height));
+  const gutter = selectedRegion ? 18 : 0;
+  const x = Math.max(minX-gutter,Math.min(minX+maxWidth+gutter-targetWidth,anchor.x-(position.x-left)*targetWidth/width));
+  const y = Math.max(minY-gutter,Math.min(minY+maxHeight+gutter-targetHeight,anchor.y-(position.y-top)*targetHeight/height));
   return [x,y,targetWidth,targetHeight];
 }
 function changeMapZoom(button,factor) {
@@ -453,37 +463,43 @@ zoomIn.addEventListener('click',() => changeMapZoom(zoomIn,1/1.36));
 function readMapPinch(touches,inverse) {
   const a = touches[0];
   const b = touches[1];
-  const midpoint = new DOMPoint((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2).matrixTransform(inverse);
-  return {midpoint,distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+  const x = b ? (a.clientX+b.clientX)/2 : a.clientX;
+  const y = b ? (a.clientY+b.clientY)/2 : a.clientY;
+  return {point:new DOMPoint(x,y).matrixTransform(inverse),x,y,
+    distance:b ? Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY) : 0};
 }
-storeMap.addEventListener('touchstart',event => {
-  if (event.touches.length < 2) return;
-  event.preventDefault();
-  mapPinch = undefined;
+function startMapGesture(touches) {
+  mapGesture = undefined;
+  if (!touches.length || touches.length > 2 || (touches.length === 1 && storeMap.dataset.draggable !== 'true')) return;
   const svg = storeMap.querySelector('svg');
   const matrix = svg?.getScreenCTM();
-  if (event.touches.length !== 2 || !matrix) return;
-  cancelAnimationFrame(mapAnimation);
-  mapTarget = mapFrame;
-  updateMapZoomButtons();
+  if (!matrix) return;
   const inverse = matrix.inverse();
-  mapPinch = {svg,inverse,frame:mapFrame,...readMapPinch(event.touches,inverse)};
+  mapGesture = {svg,inverse,frame:mapFrame,...readMapPinch(touches,inverse),moving:false};
+}
+storeMap.addEventListener('touchstart',event => {
+  if (event.touches.length > 1) event.preventDefault();
+  startMapGesture(event.touches);
 },{passive:false});
 storeMap.addEventListener('touchmove',event => {
-  if (event.touches.length < 2) return;
+  if (!mapGesture) return;
+  const current = readMapPinch(event.touches,mapGesture.inverse);
+  const pinching = event.touches.length === 2;
+  if (pinching && !current.distance) return;
+  if (!pinching && !mapGesture.moving && Math.hypot(current.x-mapGesture.x,current.y-mapGesture.y) < 6) return;
   event.preventDefault();
-  if (!mapPinch || event.touches.length !== 2) return;
-  const {midpoint,distance} = readMapPinch(event.touches,mapPinch.inverse);
-  if (!distance) return;
-  mapTarget = scaledMapFrame(mapPinch.frame,mapPinch.distance/distance,mapPinch.midpoint,midpoint);
-  applyMapFrame(mapPinch.svg,mapTarget);
+  cancelAnimationFrame(mapAnimation);
+  mapGesture.moving = true;
+  mapTarget = scaledMapFrame(mapGesture.frame,pinching ? mapGesture.distance/current.distance : 1,mapGesture.point,current.point);
+  applyMapFrame(mapGesture.svg,mapTarget);
+  updateMapStores(mapGesture.svg,mapTarget);
   updateMapZoomButtons();
 },{passive:false});
-function endMapPinch() {
-  mapPinch = undefined;
-}
-storeMap.addEventListener('touchend',endMapPinch);
-storeMap.addEventListener('touchcancel',endMapPinch);
+storeMap.addEventListener('touchend',event => {
+  if (mapGesture?.moving) event.preventDefault();
+  startMapGesture(event.touches);
+},{passive:false});
+storeMap.addEventListener('touchcancel',() => { mapGesture = undefined; });
 function regionView(clinic) {
   if (!selectedRegion) return nationwideView;
   const points = stockistCandidates.filter(item => item.region === selectedRegion).map(item => clinicPoints[item.id]);
@@ -503,32 +519,45 @@ function regionView(clinic) {
   };
   return [pan(left,width,x,xs,12),pan(top,height,y,ys,5),width,height];
 }
+function nearestLabelPoint([left,top,width,height],[x,y]) {
+  return [Math.max(left,Math.min(x,left+width)),Math.max(top,Math.min(y,top+height))];
+}
 function placeClinicLabels(items,visible,view,fontSize) {
   const [left,top,width,height] = view;
   const right = left+width;
   const bottom = top+height;
   const occupied = [];
   const labels = {};
-  for (const item of items) {
+  const choices = items.map(item => {
     const [x,y] = clinicPoints[item.id];
     const w = item.name.length*fontSize + .5;
     const h = fontSize*1.3;
     const offsets = [];
-    for (const gap of [2.15,3.4,4.8,6.5,9]) {
-      offsets.push([gap,-h/2],[-w-gap,-h/2],[-w/2,-gap-h],[-w/2,gap],
-        [gap,-h],[-w-gap,-h],[gap,0],[-w-gap,0],
-        [-w*.25,-gap-h],[-w*.75,-gap-h],[-w*.25,gap],[-w*.75,gap],
-        [gap,-gap-h*.7],[-w-gap,-gap-h*.7],[gap,gap-h*.3],[-w-gap,gap-h*.3]);
+    for (const gap of [1.65,2.4,3.4,4.8,6.5]) {
+      for (const alignment of [.5,.25,.75,0,1]) {
+        offsets.push([gap,-h*alignment],[-w-gap,-h*alignment],[-w*alignment,-gap-h],[-w*alignment,gap]);
+      }
+      const diagonal = gap/Math.SQRT2;
+      offsets.push([diagonal,diagonal],[-w-diagonal,diagonal],[diagonal,-h-diagonal],[-w-diagonal,-h-diagonal]);
     }
     const candidates = offsets.map(([dx,dy]) => [x+dx,y+dy,w,h]);
     const available = candidates.filter(([a,b,w,h]) => a>=left+1 && b>=top+1 && a+w<=right-1 && b+h<=bottom-1);
-    const label = available.find(([a,b,w,h]) =>
-      !occupied.some(([c,d,j,k]) => a<c+j+.6 && a+w+.6>c && b<d+k+.6 && b+h+.6>d) &&
-      !visible.some(store => {
-        const [px,py] = clinicPoints[store.id];
-        return px>a-1.6 && px<a+w+1.6 && py>b-1.6 && py<b+h+1.6;
-      })
-    );
+    const ownPin = available.filter(box => {
+      const [anchorX,anchorY] = nearestLabelPoint(box,[x,y]);
+      const distance = Math.hypot(anchorX-x,anchorY-y);
+      return visible.every(store => {
+        if (store.id === item.id) return true;
+        const pin = clinicPoints[store.id];
+        const [px,py] = nearestLabelPoint(box,pin);
+        return Math.hypot(px-pin[0],py-pin[1]) >= distance+.4;
+      });
+    });
+    return {item,ownPin};
+  });
+  choices.sort((a,b) => Number(b.item.id === selectedStore)-Number(a.item.id === selectedStore) || a.ownPin.length-b.ownPin.length);
+  for (const {item,ownPin} of choices) {
+    const label = ownPin.find(([a,b,w,h]) =>
+      !occupied.some(([c,d,j,k]) => a<c+j+.6 && a+w+.6>c && b<d+k+.6 && b+h+.6>d));
     if (label) {
       occupied.push(label);
       labels[item.id] = label;
@@ -536,18 +565,51 @@ function placeClinicLabels(items,visible,view,fontSize) {
   }
   return labels;
 }
+function updateMapStores(svg,view) {
+  const [left,top,width,height] = view;
+  const regionalView = Boolean(selectedRegion);
+  const detailed = regionalView || width <= 175;
+  const exploring = !regionalView || view.some((value,index) => Math.abs(value-mapZoomBounds[index])>.01);
+  svg.querySelector('.map-badges').toggleAttribute('hidden',detailed);
+  const visible = detailed ? mapStores.filter(({item}) => {
+    const [x,y] = clinicPoints[item.id];
+    return x>=left && x<=left+width && y>=top && y<=top+height &&
+      (exploring || selectedRegion === item.region || (metroRegions.has(selectedRegion) && metroRegions.has(item.region)));
+  }).map(({item}) => item) : [];
+  const named = visible.filter(item => exploring || selectedRegion === item.region);
+  const fontSize = 2.15 * Math.min(98,Math.max(width,regionalView ? mapZoomBounds[2]*.66 : 0))/metroView[2];
+  const labels = placeClinicLabels(named,visible,view,fontSize);
+  const visibleIds = new Set(visible.map(item => item.id));
+  for (const {item,pin,name,guide} of mapStores) {
+    pin.toggleAttribute('hidden',!visibleIds.has(item.id));
+    const label = labels[item.id];
+    name.toggleAttribute('hidden',!label);
+    guide.setAttribute('hidden','');
+    if (!label) continue;
+    name.setAttribute('x',label[0]);
+    name.setAttribute('y',label[1]+fontSize);
+    name.setAttribute('font-size',fontSize);
+    const [x,y] = clinicPoints[item.id];
+    const [anchorX,anchorY] = nearestLabelPoint(label,[x,y]);
+    const distance = Math.hypot(anchorX-x,anchorY-y);
+    if (distance < 3.6) continue;
+    guide.removeAttribute('hidden');
+    guide.setAttribute('x1',x+1.8*(anchorX-x)/distance);
+    guide.setAttribute('y1',y+1.8*(anchorY-y)/distance);
+    guide.setAttribute('x2',anchorX);
+    guide.setAttribute('y2',anchorY);
+  }
+}
 function renderMap(clinic,matches,resetMap) {
   const map = storeMap;
   const focused = document.activeElement?.matches(':focus-visible') ? document.activeElement.dataset : null;
-  const metro = metroRegions.has(selectedRegion);
   const zoomed = Boolean(selectedRegion);
   const view = regionView(clinic);
   const newView = resetMap || view.some((value,index) => value !== mapZoomBounds[index]);
   mapZoomBounds = view;
-  endMapPinch();
+  mapGesture = undefined;
   $('#map-extent').textContent = selectedRegion || '전국';
   $('#map-reset').hidden = !zoomed;
-  $('#map-note').textContent = zoomed ? '지점 위치는 예시입니다.' : '지역을 선택하면 지점이 표시됩니다.';
   const point = ([lon,lat]) => [74+(lon-124.5)*68,22+(38.6-lat)*82];
   const provinces = koreaRegions.map(({code,rings}) => {
     const path = rings.map(ring => 'M' + ring.map(coordinate => point(coordinate).map(value => value.toFixed(1)).join(',')).join('L') + 'Z').join('');
@@ -560,38 +622,28 @@ function renderMap(clinic,matches,resetMap) {
     const [dx,dy] = badgeOffsets[region] || [0,0];
     return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" transform="translate(${x+dx} ${y+dy})" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><g class="map-badge"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g>`;
   }).join('');
-  const visibleStores = zoomed ? matches.filter(item => {
-    if (item.region === selectedRegion) return true;
-    const [x,y] = clinicPoints[item.id];
-    return metro && metroRegions.has(item.region) && x>view[0]+2 && x<view[0]+view[2]-2 && y>view[1]+2 && y<view[1]+view[3]-2;
-  }) : [];
-  const namedStores = visibleStores.filter(item => item.region === selectedRegion);
-  const fontSize = 2.15 * view[2]/metroView[2];
-  const labels = placeClinicLabels(namedStores,visibleStores,view,fontSize);
-  const pins = visibleStores.map(item => {
+  const pins = matches.map(item => {
     const [x,y] = clinicPoints[item.id];
     const current = item.id === clinic?.id;
-    const nearby = item.region !== selectedRegion;
+    const nearby = selectedRegion && item.region !== selectedRegion;
     return `<g class="map-store${current ? ' active' : ''}${nearby ? ' nearby' : ''}" data-map-store="${item.id}" role="button" tabindex="0" aria-pressed="${current}" aria-label="${item.name}, ${item.region}" transform="translate(${x} ${y})"><title>${item.name}</title><g class="map-pin-shape"><circle class="pin-hit" r="3" fill="transparent"></circle><circle class="pin-halo" r="2.55"></circle><circle class="pin-dot" r="1.45"></circle></g></g>`;
   }).join('');
-  const names = namedStores.map(item => {
-    const label = labels[item.id];
-    if (!label) return '';
-    const [left,top,width,height] = label;
-    const [x,y] = clinicPoints[item.id];
-    const dx = Math.max(left,Math.min(x,left+width))-x;
-    const dy = Math.max(top,Math.min(y,top+height))-y;
-    const distance = Math.hypot(dx,dy);
-    const guide = distance > 4.8 ? `<line class="clinic-label-guide" x1="${x+2.8*dx/distance}" y1="${y+2.8*dy/distance}" x2="${x+dx}" y2="${y+dy}"/>` : '';
-    return guide + `<text class="clinic-label${item.id === clinic?.id ? ' active' : ''}" data-map-store="${item.id}" x="${left}" y="${top+fontSize}" font-size="${fontSize}">${item.name}</text>`;
+  const names = matches.map(item => {
+    return `<line class="clinic-label-guide" data-label-guide="${item.id}" hidden></line><text class="clinic-label${item.id === clinic?.id ? ' active' : ''}" data-map-store="${item.id}" hidden>${item.name}</text>`;
   }).join('');
-  const pinLayer = zoomed ? `<g class="map-pins${clinic ? ' has-selection' : ''}">${pins}${names}</g>` : '';
-  map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${selectedRegion || '전국'} 예시 지도">${provinces}${badges}${pinLayer}</svg>`;
-  zoomMap(map.querySelector('svg'),newView ? view : mapTarget);
+  map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${selectedRegion || '전국'} 지도">${provinces}<g class="map-badges">${badges}</g><g class="map-pins${clinic ? ' has-selection' : ''}">${pins}${names}</g></svg>`;
+  const svg = map.querySelector('svg');
+  mapStores = matches.map(item => ({
+    item,
+    pin:svg.querySelector('g[data-map-store="' + item.id + '"]'),
+    name:svg.querySelector('text[data-map-store="' + item.id + '"]'),
+    guide:svg.querySelector('[data-label-guide="' + item.id + '"]')
+  }));
+  zoomMap(svg,newView ? view : mapTarget);
   if (focused?.mapStore || focused?.mapRegion) {
     const next = focused.mapStore
-      ? map.querySelector('[data-map-store="' + focused.mapStore + '"]')
-      : map.querySelector('[data-map-region="' + focused.mapRegion + '"]') || map.querySelector('.map-store:not(.nearby)');
+      ? map.querySelector('.map-store[data-map-store="' + focused.mapStore + '"]:not([hidden])')
+      : map.querySelector('[data-map-region="' + focused.mapRegion + '"]') || map.querySelector('.map-store:not(.nearby):not([hidden])');
     (next || $('#store-regions [data-region="' + selectedRegion + '"]'))?.focus({preventScroll:true});
   }
 }
@@ -696,11 +748,9 @@ function branchProfile(clinic) {
   const copy = document.createElement('div');
   const director = document.createElement('strong');
   director.textContent = clinic.director + ' 원장';
-  const label = document.createElement('small');
-  label.textContent = '가상 프로필 · 피부 철학';
   const philosophy = document.createElement('blockquote');
   philosophy.textContent = '“' + clinic.philosophy + '”';
-  copy.append(director,label,philosophy);
+  copy.append(director,philosophy);
   profile.append(avatar,copy);
   return profile;
 }
