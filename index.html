@@ -93,20 +93,20 @@
   .brand-break .area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
   .director-photo{border:1px solid #e0eaf2}
   .page-narrow{max-width:1210px}
-  .store-screen{background:#f5f8fa;color:#102a3e}
+  .store-screen{background:#f7fafc;color:#102a3e}
   .store-workspace{padding-top:clamp(28px,5vw,65px);padding-bottom:60px}
   .store-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
   .store-heading .intro{margin-top:10px}
-  .store-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:stretch;gap:14px}
+  .store-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:stretch;gap:16px}
   .store-search{position:relative;display:block}
   .store-search::before{content:"";width:11px;height:11px;border:1px solid #31546f;border-radius:50%;position:absolute;left:14px;top:15px;pointer-events:none}
   .store-search::after{content:"";width:6px;height:1px;background:#31546f;position:absolute;left:24px;top:26px;transform:rotate(45deg);pointer-events:none}
   .store-control{width:100%;min-width:224px;min-height:44px;border:1px solid #d1e0e9;border-radius:7px;background:#fff;padding:9px 14px 9px 35px;color:var(--ink)}
   .regions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .regions .pill{background:transparent;border-color:#d5e1e8;padding:5px 12px;min-height:36px;font-size:13px}
-  .regions .pill[aria-pressed=true]{background:#13324c;color:white;border-color:#13324c}
-  .map-panel{position:relative;min-width:0;border:1px solid #d9eaf4;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 53% 41%,#f3faff 0%,#e7f4fb 100%);color:#18364a}
-  .map{position:relative;width:100%;height:100%;min-height:clamp(365px,42vw,535px)}
+  .regions .pill{background:transparent;border:0;border-radius:4px;padding:5px 12px;min-height:36px;font-size:13px}
+  .regions .pill:hover,.regions .pill[aria-pressed=true]{background:#e1eef6;color:#193e57}
+  .map-panel{position:relative;min-width:0;border:1px solid #d8e7f0;border-radius:6px;overflow:hidden;background:#e9f5fb;color:#18364a}
+  .map{position:relative;width:100%;height:clamp(375px,42vw,535px)}
   .map svg{display:block;width:100%;height:100%}
   .map-tools{position:absolute;z-index:1;top:14px;right:14px;display:flex;align-items:center;gap:8px}
   .map-tools [hidden]{display:none}
@@ -125,9 +125,13 @@
   .map .pin-dot{fill:#357caa;stroke:#fff;stroke-width:1.25;vector-effect:non-scaling-stroke}
   .map .map-store.nearby .pin-dot{fill:#a2c9e0}
   .map .map-store.active .pin-dot{fill:#164b6d}
-  .store-card{display:flex;flex-direction:column;justify-content:center;min-width:0;background:linear-gradient(150deg,#fbfdff,#eaf4fa);border:1px solid #dae7ef;border-radius:12px;overflow:hidden}
+  .map .clinic-label{fill:#163a50;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.6;stroke-linejoin:round;cursor:pointer}
+  .map .map-store.active .clinic-label{fill:#0a3049;font-weight:750}
+  .store-sidebar{min-width:0;height:clamp(375px,42vw,535px);display:flex;flex-direction:column;background:#fff;border:1px solid #d8e7f0;border-radius:6px;overflow:hidden}
+  .store-sidebar [hidden]{display:none!important}
+  .store-card{display:flex;flex-direction:column;min-height:0;background:white;overflow:auto}
   .store-portrait{background-color:#e2edf4;background-image:url('stockist-portraits.png');background-repeat:no-repeat;background-size:600% 500%;background-position:var(--px) var(--py);aspect-ratio:5/4}
-  .store-card-copy{padding:clamp(24px,5vw,50px)}
+  .store-card-copy{padding:clamp(18px,3vw,32px)}
   .store-card-copy .candidate-state{display:block;margin-bottom:5px;font-size:12px;color:#52718a}
   .store-card-copy h3{font-size:clamp(22px,2.6vw,36px);font-weight:550}
   .store-address{margin:18px 0 22px;padding:14px 0;border-block:1px solid #d7e5ee;line-height:1.65;word-break:keep-all}
@@ -144,19 +148,21 @@
   .profile-dialog blockquote{margin:7px 0 0;font-size:17px;line-height:1.65;word-break:keep-all}
   .profile-philosophy{padding:16px;border-radius:9px;background:#eff6fa}
   .store-card-empty{padding:26px;color:#50687e}
-  .store-list-head{display:flex;align-items:end;justify-content:space-between;margin:28px 0 11px}
+  .store-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px;border-bottom:1px solid #e3ecf2}
   .store-list-head h2{font:500 19px/1.4 "Malgun Gothic",sans-serif;letter-spacing:-.035em}
   #store-results{font-size:13px;color:#50687e}
-  .store-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .store-option{display:flex;align-items:center;gap:12px;min-height:80px;min-width:0;width:100%;text-align:left;border:1px solid #dae6ed;border-radius:8px;padding:8px 11px;background:#fff;font-size:14px;line-height:1.42}
+  .store-list{min-height:0;overflow:auto}
+  .store-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;width:100%;text-align:left;border:0;border-bottom:1px solid #e8eff4;padding:10px 20px;background:#fff;font-size:14px;line-height:1.42}
+  .store-option::after{content:"›";color:#48667d;font-size:19px;flex:none}
+  .store-option:hover{background:#f1f7fa}
   .store-option small{display:block;font-size:12px;color:#536d81;margin-top:4px}
   .store-option[aria-pressed=true]{background:#e6f2f9;border-color:#739bb8}
   @media(max-width:1050px){.header{grid-template-columns:1fr 1fr;height:auto;min-height:76px;gap:4px;padding-top:8px}.nav{grid-row:2;grid-column:1/-1;justify-content:center}.bag{grid-column:2;grid-row:1}}
   @media(max-width:840px){.hero{--hero:515px}}
   @media(max-width:600px){.hero{--hero:505px;padding:30px 7%;align-items:end}.hero-image{inset:0;width:100%;object-position:58% 46%}.hero::after{background:linear-gradient(0deg,#e6f2fafc 6%,#e6f2fac9 37%,transparent 76%)}.hero-copy p{margin:12px 0 18px}.catalog,.review-grid,.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split,.statement{grid-template-columns:1fr}.statement img{height:245px}.detail-portrait{max-width:290px}.review figcaption{padding:12px}.area{padding-inline:6%}}
   @media(max-width:600px){.hero-product{right:12%;top:2%;width:76%;height:55%}.hero h1{font-size:clamp(29px,8.4vw,42px)}}
-  @media(max-width:760px){.store-layout,.brand-break .area{grid-template-columns:1fr}.store-list{grid-template-columns:repeat(2,minmax(0,1fr))}.map{height:350px;min-height:0}.store-card-copy{padding:20px}.store-address{margin:12px 0 15px;padding:9px 0}}
-  @media(max-width:420px){.store-list{grid-template-columns:1fr}.store-heading .store-search{width:100%}.store-control{min-width:0}.map{height:305px}.store-option{min-height:68px}}
+  @media(max-width:760px){.store-layout,.brand-break .area{grid-template-columns:1fr}.map{height:350px}.store-sidebar{height:auto;max-height:370px}.store-card-copy{padding:20px}.store-address{margin:12px 0 15px;padding:9px 0}}
+  @media(max-width:420px){.store-heading .store-search,.store-control{width:100%}.store-control{min-width:0}.map{height:305px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -183,8 +189,8 @@
     </section>
     <section class="blue-bg"><div class="area"><div class="section-head"><div><h2>Best Review</h2><p class="intro">고객들이 직접 올린 리뷰를 살펴보세요.</p></div><button class="textlink" data-view="reviews">전체 후기 보기 ↗</button></div><div class="review-grid" data-reviews></div></div></section>
     <section class="area"><div class="section-head"><h2>Column</h2><button class="textlink" data-view="columns">VIEW ALL ↗</button></div><div class="story-grid" data-columns></div></section>
-    <section class="area"><div class="section-head"><div><h2>AOX Interview</h2><p class="intro">피부 관리에 관해 나눈 짧은 이야기.</p></div><button class="textlink" data-view="interviews">VIEW ALL ↗</button></div><div class="story-grid" data-questions="text"></div></section>
-    <section class="blue-bg"><div class="area store-callout"><h2>가까운 곳에서 AOX PentaXield를 만나보세요.</h2><button class="pill" data-view="stockists">판매처 찾기 ↗</button></div></section>
+    <section class="area"><div class="section-head"><h2>AOX Interview</h2><button class="textlink" data-view="interviews">인터뷰 모두 보기 ↗</button></div><div class="story-grid" data-questions="text"></div></section>
+    <section class="blue-bg"><div class="area store-callout"><h2>판매처 찾기</h2><button class="pill" data-view="stockists">지도 보기 ↗</button></div></section>
   </section>
   <section data-screen="products" hidden><div class="editorial-hero"><div class="area"><h1 class="page-title">Our Products</h1></div></div><div class="area editorial-body"><div class="catalog" data-catalog></div></div></section>
   <section class="area detail-product" data-screen="product" hidden>
@@ -193,7 +199,7 @@
     <hr class="fine-rule"><div class="section-head"><h2>고객후기</h2><button class="textlink" data-view="reviews">전체 후기 보기 ↗</button></div><div class="review-grid" id="product-reviews"></div>
   </section>
   <section data-screen="reviews" hidden><div class="editorial-hero"><div class="area"><h1 class="page-title">고객후기</h1></div></div><div class="area editorial-body"><div class="review-grid" data-reviews></div></div></section>
-  <section data-screen="interviews" hidden><div class="editorial-hero"><div class="area"><h1 class="page-title">AOX Interview</h1><p class="intro">피부 관리에 관해 나눈 짧은 이야기.</p></div></div><div class="area editorial-body"><div class="story-grid" data-questions="photo"></div></div></section>
+  <section data-screen="interviews" hidden><div class="editorial-hero"><div class="area"><h1 class="page-title">AOX Interview</h1></div></div><div class="area editorial-body"><div class="story-grid" data-questions="photo"></div></div></section>
   <section class="area" data-screen="interview" hidden>
     <button class="textlink" data-view="interviews">← AOX Interview</button><hr class="fine-rule">
     <div class="split">
@@ -205,7 +211,7 @@
   <section class="store-screen" data-screen="stockists" hidden>
     <div class="area store-workspace">
       <div class="store-heading">
-        <div><h1 class="page-title">판매처 찾기</h1><p class="intro">지역별로 만나는 피부 관리 이야기.</p></div>
+        <div><h1 class="page-title">판매처 찾기</h1><p class="intro">지점과 주소는 가상입니다.</p></div>
         <label class="store-search"><input class="store-control" id="store-filter" type="search" aria-label="지역 또는 판매처 검색" placeholder="지역 또는 판매처 검색"></label>
       </div>
       <div class="regions" id="store-regions" aria-label="권역별 보기"></div>
@@ -215,10 +221,12 @@
           <div class="map" id="store-map" aria-label="판매처 예시 지도"></div>
           <small class="map-note" id="map-note">권역별 보기 · Natural Earth</small>
         </div>
-        <article class="store-card" id="store-detail" aria-live="polite"></article>
+        <aside class="store-sidebar" aria-label="지점 안내">
+          <div class="store-list-head" id="store-list-head"><h2 id="store-list-title">전체 지점</h2><small id="store-results" aria-live="polite"></small></div>
+          <div class="store-list" id="store-list"></div>
+          <article class="store-card" id="store-detail" aria-live="polite" hidden></article>
+        </aside>
       </div>
-      <div class="store-list-head"><h2>판매처 둘러보기</h2><small id="store-results" aria-live="polite"></small></div>
-      <div class="store-list" id="store-list"></div>
     </div>
   </section>
   <section data-screen="about" hidden>
@@ -281,17 +289,17 @@ const metroRegions = new Set(['서울','경기','인천']);
 const nationwideView = [42,0,540,474];
 const metroView = [202,77,89,78];
 // Illustrative positions, separated for readability. They do not identify real clinic locations.
-const metroPinPoints = {
-  1:[248,113], 2:[244,133], 3:[254,122], 4:[251,105], 6:[239,110],
-  8:[258,127], 9:[263,102], 10:[229,102], 11:[237,121], 12:[228,108],
-  14:[242,105], 15:[244,146], 16:[239,115], 17:[233,92], 18:[221,119],
-  19:[247,108], 20:[232,116], 21:[235,101], 22:[254,110],
-  25:[249,136], 26:[242,122]
+const clinicPoints = {
+  1:[248,113], 2:[244,133], 3:[254,122], 4:[251,105], 5:[356,245], 6:[239,110],
+  7:[234,304], 8:[258,127], 9:[263,102], 10:[229,102], 11:[237,121], 12:[228,108],
+  13:[270,207], 14:[242,105], 15:[244,146], 16:[239,115], 17:[233,92], 18:[221,119],
+  19:[247,108], 20:[232,116], 21:[235,101], 22:[254,110], 23:[401,273], 24:[385,302],
+  25:[249,136], 26:[242,122], 27:[358,299], 28:[254,250], 29:[350,249], 30:[371,91]
 };
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 let selectedProduct = 0;
-let selectedStore = stockistCandidates[0].id;
+let selectedStore;
 let selectedRegion = '';
 let mapFrame = nationwideView;
 let mapAnimation;
@@ -358,39 +366,81 @@ function zoomMap(svg,target) {
   }
   mapAnimation = requestAnimationFrame(step);
 }
+function regionView() {
+  if (!selectedRegion) return nationwideView;
+  if (metroRegions.has(selectedRegion)) return metroView;
+  const points = stockistCandidates.filter(item => item.region === selectedRegion).map(item => clinicPoints[item.id]);
+  const x = points.reduce((sum,point) => sum+point[0],0)/points.length;
+  const y = points.reduce((sum,point) => sum+point[1],0)/points.length;
+  return [x-44.5,y-39,89,78];
+}
+function placeClinicLabels(items,visible,view) {
+  const [left,top,width,height] = view;
+  const right = left+width;
+  const bottom = top+height;
+  const occupied = [];
+  const labels = {};
+  for (const item of items) {
+    const [x,y] = clinicPoints[item.id];
+    const w = item.name.length*2.22+1;
+    const offsets = [[2.8,-4.2],[-w-2.8,-4.2],[2.8,2],[-w-2.8,2]];
+    for (const gap of [5,8,11,14,18]) {
+      offsets.push([-w/2,-gap-3],[-w/2,gap],[gap,-2],[-w-gap,-2],[gap,-gap],[-w-gap,gap]);
+    }
+    const candidates = offsets.map(([dx,dy]) => [x+dx,y+dy,w,3.2]);
+    const available = candidates.filter(([a,b,w,h]) => a>=left+1 && b>=top+1 && a+w<=right-1 && b+h<=bottom-1);
+    const label = available.find(([a,b,w,h]) =>
+      !occupied.some(([c,d,j,k]) => a<c+j+.6 && a+w+.6>c && b<d+k+.6 && b+h+.6>d) &&
+      !visible.some(store => {
+        const [px,py] = clinicPoints[store.id];
+        return px>a-1.6 && px<a+w+1.6 && py>b-1.6 && py<b+h+1.6;
+      })
+    );
+    if (label) { occupied.push(label); labels[item.id]=[label[0],label[1]+2.25]; }
+  }
+  return labels;
+}
 function renderMap(clinic,matches) {
   const map = $('#store-map');
   const focused = document.activeElement?.matches(':focus-visible') ? document.activeElement.dataset : null;
   const metro = metroRegions.has(selectedRegion);
-  $('#map-extent').textContent = metro ? '수도권' : '전국';
-  $('#map-reset').hidden = !metro;
-  $('#map-note').textContent = metro ? '진한 핀: 선택 지역 · 옅은 핀: 주변 지역 · 위치 예시' : '권역별 보기 · Natural Earth';
+  const zoomed = Boolean(selectedRegion);
+  const view = regionView();
+  $('#map-extent').textContent = selectedRegion || '전국';
+  $('#map-reset').hidden = !zoomed;
+  $('#map-note').textContent = zoomed ? '지점 위치는 예시입니다.' : '지역을 선택하면 지점이 표시됩니다.';
   const point = ([lon,lat]) => [74+(lon-124.5)*68,22+(38.6-lat)*82];
   const provinces = koreaRegions.map(({code,rings}) => {
     const path = rings.map(ring => 'M' + ring.map(coordinate => point(coordinate).map(value => value.toFixed(1)).join(',')).join('L') + 'Z').join('');
-    return `<path class="province ${regionCodes[clinic?.region] === code ? 'province-active' : ''}" d="${path}"></path>`;
+    return `<path class="province ${regionCodes[selectedRegion] === code ? 'province-active' : ''}" d="${path}"></path>`;
   }).join('');
   const badges = regions.map(region => {
     const count = matches.filter(candidate => candidate.region === region).length;
-    if (!count || metro) return '';
+    if (!count || zoomed) return '';
     const [x,y] = point([...regionCenters[region]].reverse());
     const [dx,dy] = badgeOffsets[region] || [0,0];
     return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" transform="translate(${x+dx} ${y+dy})" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><g class="map-badge"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g>`;
   }).join('');
-  const metroStores = metro ? matches.filter(item => Object.hasOwn(metroPinPoints,item.id)) : [];
-  const pins = metroStores.map(item => {
-    const [x,y] = metroPinPoints[item.id];
+  const visibleStores = zoomed ? matches.filter(item => item.region === selectedRegion || (metro && metroRegions.has(item.region))) : [];
+  const namedStores = visibleStores.filter(item => item.region === selectedRegion);
+  const labels = placeClinicLabels(namedStores,visibleStores,view);
+  const pins = visibleStores.map(item => {
+    const [x,y] = clinicPoints[item.id];
     const current = item.id === clinic?.id;
     const nearby = item.region !== selectedRegion;
     return `<g class="map-store${current ? ' active' : ''}${nearby ? ' nearby' : ''}" data-map-store="${item.id}" role="button" tabindex="0" aria-pressed="${current}" aria-label="${item.name}, ${item.region}" transform="translate(${x} ${y})"><title>${item.name}</title><g class="map-pin-shape"><circle class="pin-hit" r="3" fill="transparent"></circle><circle class="pin-halo" r="2.55"></circle><circle class="pin-dot" r="1.45"></circle></g></g>`;
   }).join('');
-  map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${metro ? '수도권 개별 지점' : '대한민국 권역별'} 예시 지도">${provinces}${badges}${metro ? '<g class="map-pins">' + pins + '</g>' : ''}</svg>`;
-  zoomMap(map.querySelector('svg'),metro ? metroView : nationwideView);
+  const names = namedStores.map(item => {
+    const label = labels[item.id];
+    return label ? `<text class="clinic-label" data-map-store="${item.id}" x="${label[0]}" y="${label[1]}" font-size="2.2">${item.name}</text>` : '';
+  }).join('');
+  map.innerHTML = `<svg viewBox="${mapFrame.join(' ')}" aria-label="${selectedRegion || '전국'} 예시 지도">${provinces}${badges}${zoomed ? '<g class="map-pins">' + pins + names + '</g>' : ''}</svg>`;
+  zoomMap(map.querySelector('svg'),view);
   if (focused?.mapStore || focused?.mapRegion) {
     const next = focused.mapStore
       ? map.querySelector('[data-map-store="' + focused.mapStore + '"]')
-      : map.querySelector('[data-map-region="' + focused.mapRegion + '"]') || map.querySelector('.map-store.active');
-    next?.focus({preventScroll:true});
+      : map.querySelector('[data-map-region="' + focused.mapRegion + '"]') || map.querySelector('.map-store:not(.nearby)');
+    (next || $('#store-regions [data-region="' + selectedRegion + '"]'))?.focus({preventScroll:true});
   }
 }
 function selectMapStore(id) {
@@ -399,6 +449,9 @@ function selectMapStore(id) {
   selectedRegion = store.region;
   selectedStore = store.id;
   renderStock();
+  const detail = $('#store-detail');
+  const bounds = detail.getBoundingClientRect();
+  if (bounds.bottom < 0 || bounds.top > innerHeight) detail.scrollIntoView({block:'nearest'});
 }
 function renderStock() {
   const query = $('#store-filter').value.trim().replace(/\s+/g,'');
@@ -406,10 +459,12 @@ function renderStock() {
     [clinic.name,clinic.director,clinic.region,clinic.address].join(' ').replace(/\s+/g,'').includes(query));
   const matches = searched.filter(clinic => !selectedRegion || clinic.region === selectedRegion);
   all('[data-region]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.region === selectedRegion)));
-  const clinic = matches.find(item => item.id === selectedStore) || matches[0];
+  const clinic = matches.find(item => item.id === selectedStore);
   selectedStore = clinic?.id;
   const results = $('#store-results');
-  results.textContent = '예시 ' + matches.length + '곳';
+  results.textContent = matches.length + '곳';
+  $('#store-list-title').textContent = selectedRegion ? selectedRegion + ' 지점' : '전체 지점';
+  $('#store-list-head').hidden = Boolean(clinic);
   const list = $('#store-list');
   const active = document.activeElement?.dataset.store;
   list.replaceChildren(...matches.map(item => {
@@ -425,28 +480,32 @@ function renderStock() {
     button.append(info);
     return button;
   }));
+  if (!matches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'store-card-empty';
+    empty.textContent = '검색 결과가 없습니다.';
+    list.append(empty);
+  }
+  list.hidden = Boolean(clinic);
   if (active) list.querySelector('[data-store="' + active + '"]')?.focus({preventScroll:true});
   const card = $('#store-detail');
   renderMap(clinic,searched);
   card.replaceChildren();
-  if (!clinic) {
-    const empty = document.createElement('p');
-    empty.className = 'store-card-empty';
-    empty.textContent = '검색 결과가 없습니다. 다른 이름이나 지역으로 찾아보세요.';
-    card.append(empty);
-    return;
-  }
+  card.hidden = !clinic;
+  if (!clinic) return;
   const copy = document.createElement('div');
   copy.className = 'store-card-copy';
-  const label = document.createElement('span');
-  label.className = 'candidate-state';
-  label.textContent = clinic.region + ' · 지점 안내';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'textlink';
+  back.dataset.storeList = '';
+  back.textContent = '← 지점 목록';
   const name = document.createElement('h3');
   name.textContent = clinic.name;
   const address = document.createElement('p');
   address.className = 'store-address';
   const addressLabel = document.createElement('small');
-  addressLabel.textContent = '가상 주소';
+  addressLabel.textContent = '주소';
   address.append(addressLabel,clinic.address);
   const profile = document.createElement('button');
   profile.className = 'pill';
@@ -454,8 +513,9 @@ function renderStock() {
   profile.dataset.openProfile = clinic.id;
   profile.setAttribute('aria-haspopup','dialog');
   profile.textContent = '원장 프로필 보기 →';
-  copy.append(label,name,address,profile);
+  copy.append(back,name,address,profile);
   card.append(copy);
+  if (active) back.focus({preventScroll:true});
 }
 function openProfile(id) {
   const clinic = stockistCandidates.find(candidate => candidate.id === id);
@@ -474,12 +534,19 @@ document.addEventListener('click', event => {
   const mapRegion = event.target.closest('[data-map-region]');
   if (mapRegion) {
     selectedRegion = mapRegion.dataset.mapRegion;
+    selectedStore = undefined;
     renderStock();
     return;
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const {view,product,story,store,region,column,openProfile:profileId} = button.dataset;
+  const {view,product,story,store,region,column,storeList,openProfile:profileId} = button.dataset;
+  if (storeList !== undefined) {
+    const previous = selectedStore;
+    selectedStore = undefined;
+    renderStock();
+    $('#store-list [data-store="' + previous + '"]')?.focus({preventScroll:true});
+  }
   if (profileId !== undefined) openProfile(profileId);
   if (view) show(view);
   if (product !== undefined) {
@@ -512,13 +579,11 @@ document.addEventListener('click', event => {
     show('column');
   }
   if (store !== undefined) {
-    selectedStore = store;
-    renderStock();
-    const detail = $('#store-detail');
-    if (detail.getBoundingClientRect().bottom < 0) detail.scrollIntoView({block:'center'});
+    selectMapStore(store);
   }
   if (region !== undefined) {
     selectedRegion = region;
+    selectedStore = undefined;
     renderStock();
     if (button.id === 'map-reset') $('#store-regions [data-region=""]').focus({preventScroll:true});
   }
@@ -538,9 +603,13 @@ $('#store-map').addEventListener('keydown',event => {
   if (!badge) return;
   event.preventDefault();
   selectedRegion = badge.dataset.mapRegion;
+  selectedStore = undefined;
   renderStock();
 });
-$('#store-filter').addEventListener('input',renderStock);
+$('#store-filter').addEventListener('input',() => {
+  selectedStore = undefined;
+  renderStock();
+});
 function showFromHash() {
   const view = location.hash.slice(1);
   if (['products','interviews','stockists','directors','columns','about','reviews'].includes(view)) show(view);
