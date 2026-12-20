@@ -70,27 +70,12 @@
   .detail-product h1{font-size:clamp(28px,4vw,46px);line-height:1.2;letter-spacing:-.055em}
   .detail-product .product-copy>*+*{margin-top:14px}
   .fine-rule{border:0;border-top:1px solid var(--rule);margin:32px 0}
-  .store-control{width:100%;border:1px solid var(--rule);background:white;padding:11px 14px;margin-bottom:14px;color:var(--ink)}
-  .store-layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.45fr);gap:clamp(18px,4vw,48px);align-items:start}
-  .map{width:100%;height:clamp(310px,42vw,460px);border:1px solid var(--rule);display:block;background:var(--pale)}
-  .map-note{display:block;margin:6px 0 10px}
-  .regions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
-  .regions .pill{padding:6px 11px;min-height:36px}
-  .store-list{max-height:440px;overflow:auto;border-block:1px solid var(--rule)}
-  .store-option{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);padding:12px;background:#fff}
-  .store-option:last-child{border-bottom:0}.store-option[aria-pressed=true]{background:var(--pale);box-shadow:inset 3px 0 #466783}
-  .store-option:focus-visible{outline-offset:-3px}.store-option small{display:block;margin-top:3px}
-  .candidate-state{display:inline-block;font-size:12px;color:var(--sub);margin-bottom:6px}
-  .store-profiles{display:grid;gap:10px;margin-top:16px}
-  .store-profile{display:flex;align-items:center;gap:13px}
-  .store-profile img{width:62px;height:70px;object-fit:cover;object-position:top;background:#e2eff7}
   .director-photo{aspect-ratio:4/4.3;width:100%;object-fit:cover;object-position:50% 32%;background:var(--pale);margin-bottom:12px}
   .story-photo{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--pale)}
   .science-hero{background:radial-gradient(ellipse at 67% 40%,#d7eaf7 0%,#edf6fa 54%,#fff 100%)}
   .science-hero img{width:min(100%,380px);margin:auto}
   .science-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
   .science-list div{padding:18px;background:#fff}
-  .store-card{background:var(--pale);padding:26px}.store-card p{margin:8px 0 15px}
   .pill[aria-pressed=true]{background:#dceef9}.inline-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
   .cart-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--rule)}
   .editorial-hero{background:#eaf4fa url('https://aoxpentaxield.com/data/assets/aox-renewal/r2/products-hero-fabric-w1280.jpg') right center / cover no-repeat}
@@ -108,41 +93,56 @@
   .brand-break .area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
   .director-photo{border:1px solid #e0eaf2}
   .page-narrow{max-width:1210px}
-  .store-screen{background:linear-gradient(#fff 0%,#eff6fa 100%)}
-  .store-workspace{padding-top:28px;padding-bottom:52px}
-  .store-layout{gap:18px;grid-template-columns:minmax(300px,.75fr) minmax(0,1.5fr)}
-  .store-panel,.map-panel{background:#fff;border:1px solid #dce8ef;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px #26394b0c}
-  .store-panel{padding:20px 17px 0}
+  .store-screen{background:#f5f8fa;color:#102a3e}
+  .store-workspace{padding-top:clamp(28px,5vw,65px);padding-bottom:60px}
+  .store-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+  .store-heading .intro{margin-top:10px}
+  .store-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:stretch;gap:14px}
   .store-search{position:relative;display:block}
-  .store-search::before{content:"";width:12px;height:12px;border:1px solid #31546f;border-radius:50%;position:absolute;left:15px;top:15px;pointer-events:none}
-  .store-search::after{content:"";width:7px;height:1px;background:#31546f;position:absolute;left:25px;top:27px;transform:rotate(45deg);pointer-events:none}
-  .store-control{border-radius:9px;background:#f7fafc;border-color:#d6e4ed;padding-left:39px;margin-bottom:14px}
-  .regions{gap:5px;margin-bottom:15px}.regions .pill{background:#f7fafc;border-color:#dce7ef;padding:5px 10px;font-size:12px;min-height:33px}
-  .regions .pill[aria-pressed=true]{background:#244b6b;color:white;border-color:#244b6b}
-  #store-results{font-size:13px;color:#466276;margin:0 0 8px}
-  .store-list{max-height:456px;border-bottom:0;margin-inline:-17px}
-  .store-option{padding:16px 17px;border-color:#ebf1f4;font-size:14px;line-height:1.5}
-  .store-option small{font-size:12px;color:#536b7b;margin-top:5px}
-  .store-option[aria-pressed=true]{background:#eaf4fb;box-shadow:inset 3px 0 #426d90}
-  .map{border:0;border-bottom:1px solid #e2eaf0;height:clamp(330px,34vw,475px)}
-  .map-note{margin:0;padding:8px 20px;background:#f6fafc;border-bottom:1px solid #e8f0f4;font-size:12px}
-  .store-card{background:#fff;padding:24px 24px 10px}.store-card h3{font-weight:600}
-  .candidate-state{color:#355a72;background:#edf6fc;border-radius:30px;padding:3px 9px}
-  .map-panel>.inline-controls{padding:0 24px 20px;margin:4px 0 0}
-  .map-panel>.inline-controls .pill{border-color:#c1d5e4;color:#244b6b}
-  .map-panel .map{background:radial-gradient(ellipse at 50% 48%,#f0f8fe,#e1eef6)}
+  .store-search::before{content:"";width:11px;height:11px;border:1px solid #31546f;border-radius:50%;position:absolute;left:14px;top:15px;pointer-events:none}
+  .store-search::after{content:"";width:6px;height:1px;background:#31546f;position:absolute;left:24px;top:26px;transform:rotate(45deg);pointer-events:none}
+  .store-control{width:100%;min-width:224px;min-height:44px;border:1px solid #d1e0e9;border-radius:7px;background:#fff;padding:9px 14px 9px 35px;color:var(--ink)}
+  .regions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .regions .pill{background:transparent;border-color:#d5e1e8;padding:5px 12px;min-height:36px;font-size:13px}
+  .regions .pill[aria-pressed=true]{background:#13324c;color:white;border-color:#13324c}
+  .map-panel{position:relative;min-width:0;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 54% 39%,#183d58 0%,#102739 61%,#0a1d30 100%);color:#e8f4fc}
+  .map-panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#aec9dd13 1px,transparent 1px),linear-gradient(90deg,#aec9dd13 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+  .map{position:relative;width:100%;height:100%;min-height:clamp(365px,42vw,535px)}
   .map svg{display:block;width:100%;height:100%}
-  .map .province{fill:#fbfdfe;stroke:#b9cedb;stroke-width:.85;stroke-linejoin:round;fill-rule:evenodd}
-  .map .province-active{fill:#c4deee;stroke:#8aaec7}
+  .map-note{position:absolute;left:18px;bottom:12px;color:#c5dae7;font-size:11px;pointer-events:none}
+  .map .province{fill:#214663;stroke:#769cb6;stroke-width:.7;stroke-linejoin:round;fill-rule:evenodd}
+  .map .province-active{fill:#477c9e;stroke:#a5d8ef;stroke-width:1.1}
   .map .map-region{cursor:pointer}
-  .map .map-region circle{fill:#2e5d7f;stroke:white;stroke-width:2.5}
-  .map .map-region.active circle{fill:#132f48}
-  .map .map-region text{fill:white;text-anchor:middle;dominant-baseline:central;font-size:11px;font-weight:650}
+  .map .map-region rect{fill:#142f46;stroke:#78a0bd;stroke-width:1}
+  .map .map-region:hover rect,.map .map-region:focus-visible rect{stroke:#e2f4ff;stroke-width:1.6}
+  .map .map-region.active rect{fill:#d8f4ff;stroke:#d8f4ff}
+  .map .map-region text{fill:#eaf6ff;text-anchor:middle;dominant-baseline:central;font-size:11px;font-weight:650}
+  .map .map-region.active text{fill:#14354e}
+  .map .map-region line{stroke:#88b3d1;stroke-width:.8}
+  .map .map-region circle{fill:#c2ebff;stroke:#183b57;stroke-width:1}
+  .store-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #dae7ef;border-radius:12px;overflow:hidden}
+  .store-portrait{background-color:#e2edf4;background-image:url('stockist-portraits.png');background-repeat:no-repeat;background-size:600% 500%;background-position:var(--px) var(--py);aspect-ratio:5/4}
+  .store-card>.store-portrait{width:100%;flex:none}
+  .store-card-copy{padding:20px clamp(18px,3vw,32px) 25px}
+  .store-card-copy .candidate-state{display:block;margin-bottom:5px;font-size:12px;color:#52718a}
+  .store-card-copy h3{font-size:clamp(22px,2.6vw,36px);font-weight:550}
+  .store-card-copy .store-attribution{font-size:12px;color:#50687e;margin-top:3px}
+  .store-card-copy blockquote{margin-top:16px;padding-top:14px;border-top:1px solid #e2edf3;font-size:clamp(15px,1.35vw,20px);line-height:1.62;letter-spacing:-.045em;word-break:keep-all}
+  .store-card-empty{padding:26px;color:#50687e}
+  .store-list-head{display:flex;align-items:end;justify-content:space-between;margin:28px 0 11px}
+  .store-list-head h2{font:500 19px/1.4 "Malgun Gothic",sans-serif;letter-spacing:-.035em}
+  #store-results{font-size:13px;color:#50687e}
+  .store-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .store-option{display:flex;align-items:center;gap:12px;min-height:80px;min-width:0;width:100%;text-align:left;border:1px solid #dae6ed;border-radius:8px;padding:8px 11px;background:#fff;font-size:14px;line-height:1.42}
+  .store-option .store-portrait{width:62px;flex:0 0 62px;border-radius:5px}
+  .store-option small{display:block;font-size:12px;color:#536d81;margin-top:4px}
+  .store-option[aria-pressed=true]{background:#e6f2f9;border-color:#739bb8}
   @media(max-width:1050px){.header{grid-template-columns:1fr 1fr;height:auto;min-height:76px;gap:4px;padding-top:8px}.nav{grid-row:2;grid-column:1/-1;justify-content:center}.bag{grid-column:2;grid-row:1}}
   @media(max-width:840px){.hero{--hero:515px}}
   @media(max-width:600px){.hero{--hero:505px;padding:30px 7%;align-items:end}.hero-image{inset:0;width:100%;object-position:58% 46%}.hero::after{background:linear-gradient(0deg,#e6f2fafc 6%,#e6f2fac9 37%,transparent 76%)}.hero-copy p{margin:12px 0 18px}.catalog,.review-grid,.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split,.statement{grid-template-columns:1fr}.statement img{height:245px}.detail-portrait{max-width:290px}.review figcaption{padding:12px}.area{padding-inline:6%}}
   @media(max-width:600px){.hero-product{right:12%;top:2%;width:76%;height:55%}.hero h1{font-size:clamp(29px,8.4vw,42px)}}
-  @media(max-width:760px){.store-layout,.brand-break .area{grid-template-columns:1fr}.store-list{max-height:245px}}
+  @media(max-width:760px){.store-layout,.brand-break .area{grid-template-columns:1fr}.store-list{grid-template-columns:repeat(2,minmax(0,1fr))}.map{height:350px;min-height:0}.store-card{display:grid;grid-template-columns:minmax(100px,32%) minmax(0,1fr);align-items:start}.store-card>.store-portrait{margin:14px 0 0 14px;width:calc(100% - 14px);border-radius:7px}.store-card-copy{padding:14px 14px 16px}.store-card-copy blockquote{margin-top:8px;padding-top:8px}.store-card-empty{grid-column:1/-1}}
+  @media(max-width:420px){.store-list{grid-template-columns:1fr}.store-heading .store-search{width:100%}.store-control{min-width:0}.map{height:305px}.store-option{min-height:68px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -152,7 +152,7 @@
     <img src="https://cdn-saas-web-203-48.cdn-nhncommerce.com/dh2labs12_godomall_com/data/skin/front/r24/img/renewal/header-aox.svg" alt="">
     <img src="https://cdn-saas-web-203-48.cdn-nhncommerce.com/dh2labs12_godomall_com/data/skin/front/r24/img/renewal/header-pentaxield.svg" alt="">
   </button>
-  <nav class="nav" aria-label="공식몰 주 메뉴"><a href="https://aoxpentaxield.com/main/html.php?htmid=renewal/products.html">PRODUCTS</a><a href="https://aoxpentaxield.com/main/html.php?htmid=renewal/directors.html">Directors</a><a href="https://aoxpentaxield.com/main/html.php?htmid=renewal/column.html">Column</a><a href="https://aoxpentaxield.com/brand/product.php">AOX PentaXield</a><a href="#interviews" data-view="interviews">AOX Interview</a><a href="#stockists" data-view="stockists">판매처 찾기</a></nav>
+  <nav class="nav" aria-label="공식몰 주 메뉴"><a href="https://aoxpentaxield.com/main/html.php?htmid=renewal/products.html">PRODUCTS</a><a href="#interviews" data-view="interviews">AOX Interview</a><a href="https://aoxpentaxield.com/main/html.php?htmid=renewal/column.html">Column</a><a href="#stockists" data-view="stockists">판매처 찾기</a><a href="https://aoxpentaxield.com/brand/product.php">AOX PentaXield</a><a href="https://aoxpentaxield.com/main/html.php?htmid=renewal/directors.html">Directors</a></nav>
   <a class="bag" href="https://aoxpentaxield.com/order/cart.php">장바구니</a>
 </header>
 <main>
@@ -189,10 +189,18 @@
     <hr class="fine-rule"><div class="section-head"><h3>다른 인터뷰</h3></div><div class="story-grid" data-questions="text"></div>
   </section>
   <section class="store-screen" data-screen="stockists" hidden>
-    <div class="editorial-hero"><div class="area"><h1 class="page-title">판매처 찾기</h1><p class="intro">지역 검색과 지도 탐색을 살펴볼 수 있는 예시입니다.</p></div></div>
-    <div class="area store-layout store-workspace">
-      <div class="store-panel"><label class="store-search"><input class="store-control" id="store-filter" type="search" aria-label="지역 또는 병원명" placeholder="지역 또는 병원명 검색"></label><div class="regions" id="store-regions" aria-label="권역별 보기"></div><p id="store-results" aria-live="polite"></p><div class="store-list" id="store-list"></div></div>
-      <div class="map-panel"><div class="map" id="store-map" aria-label="후보 병원 위치 지도"></div><small class="map-note" id="map-note" aria-live="polite"></small><div class="store-card" id="store-detail" aria-live="polite"></div><div class="inline-controls" aria-label="판매처 카드 시안"><button class="pill" data-profile="false" aria-pressed="true">기본 보기</button><button class="pill" data-profile="true" aria-pressed="false">원장 프로필 보기</button></div></div>
+    <div class="area store-workspace">
+      <div class="store-heading">
+        <div><h1 class="page-title">판매처 찾기</h1><p class="intro">지역별로 만나는 피부 관리 이야기.</p></div>
+        <label class="store-search"><input class="store-control" id="store-filter" type="search" aria-label="지역 또는 판매처 검색" placeholder="지역 또는 판매처 검색"></label>
+      </div>
+      <div class="regions" id="store-regions" aria-label="권역별 보기"></div>
+      <div class="store-layout">
+        <div class="map-panel"><div class="map" id="store-map" aria-label="판매처 예시 지도"></div><small class="map-note">권역별 보기 · Natural Earth</small></div>
+        <article class="store-card" id="store-detail" aria-live="polite"></article>
+      </div>
+      <div class="store-list-head"><h2>판매처 둘러보기</h2><small id="store-results" aria-live="polite"></small></div>
+      <div class="store-list" id="store-list"></div>
     </div>
   </section>
   <section data-screen="about" hidden>
@@ -238,16 +246,14 @@ const columns = [
   ['INGREDIENTS','화장품 전성분표를 읽는 방법','r15-home-02-intro-image-2.png','전성분표에서 익숙한 이름부터 찾아보세요. 같은 종류로 느껴지는 제품도 사용법과 제형이 다를 수 있으니, 성분표와 함께 상품의 사용법을 읽어보면 비교하기가 쉽습니다.'],
   ['LIFESTYLE','매일 이어갈 수 있는 스킨케어','products-hero-fabric-w640.jpg','아침에 자주 손이 가는 것, 저녁에 빼먹기 쉬운 것이 무엇인지 적어봅니다. 이미 익숙한 생활 습관과 연결해 두면 나에게 편한 순서를 찾기 한결 쉽습니다.']
 ];
-const officialClinics = {};
 const regionCenters = {서울:[37.5665,126.978], 경기:[37.4138,127.5183], 대구:[35.8714,128.6014], 광주:[35.1595,126.8526], 대전:[36.3504,127.3845], 인천:[37.4563,126.7052], 울산:[35.5384,129.3114], 부산:[35.1796,129.0756], 경남:[35.2286,128.6811], 전북:[35.8242,127.148], 강원:[37.7519,128.8761]};
 const regionCodes = {서울:'KR-11', 경기:'KR-41', 대구:'KR-27', 광주:'KR-29', 대전:'KR-30', 인천:'KR-28', 울산:'KR-31', 부산:'KR-26', 경남:'KR-48', 전북:'KR-45', 강원:'KR-42'};
-const badgeOffsets = {서울:[-6,-19],인천:[-19,7],경기:[6,10],울산:[13,0],부산:[4,11],경남:[-11,3]};
+const badgeOffsets = {서울:[-12,-28],인천:[-43,3],경기:[31,8],강원:[20,-12],대전:[-22,1],전북:[-26,-2],광주:[-24,13],대구:[29,-8],울산:[34,5],부산:[19,30],경남:[-24,16]};
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 let selectedProduct = 0;
 let selectedStore = stockistCandidates[0].id;
 let selectedRegion = '';
-let showProfile = false;
 function cardReviews(entries) {
   return entries.map(([photo, quote, attribution]) => `<figure class="review"><img src="${assets + photo}" alt="" loading="lazy"><figcaption><p>“${quote}”</p><small>${attribution}</small></figcaption></figure>`).join('');
 }
@@ -276,18 +282,16 @@ function show(view) {
   if (view === 'stockists') renderStock();
   window.scrollTo(0,0);
 }
-function externalLink(title,url) {
-  const link = document.createElement('a');
-  link.className = 'textlink';
-  link.textContent = title + ' ↗';
-  link.href = url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  return link;
+function stockPortrait(index) {
+  const portrait = document.createElement('div');
+  portrait.className = 'store-portrait';
+  portrait.style.setProperty('--px', (index % 6) * 20 + '%');
+  portrait.style.setProperty('--py', Math.floor(index / 6) * 25 + '%');
+  portrait.setAttribute('aria-hidden','true');
+  return portrait;
 }
 function renderMap(clinic,matches) {
   const map = $('#store-map');
-  const note = $('#map-note');
   const active = document.activeElement?.dataset.mapRegion;
   const point = ([lon,lat]) => [74+(lon-124.5)*68,22+(38.6-lat)*82];
   const provinces = koreaRegions.map(({code,rings}) => {
@@ -299,16 +303,15 @@ function renderMap(clinic,matches) {
     if (!count) return '';
     const [x,y] = point([...regionCenters[region]].reverse());
     const [dx,dy] = badgeOffsets[region] || [0,0];
-    return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 후보 ${count}곳" transform="translate(${x+dx} ${y+dy})"><title>${region} 후보 ${count}곳</title><circle r="13"></circle><text>${count}</text></g>`;
+    return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}"></line><circle cx="${x}" cy="${y}" r="3"></circle><g transform="translate(${x+dx} ${y+dy})"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g>`;
   }).join('');
   map.innerHTML = `<svg viewBox="42 0 540 474" aria-label="대한민국 권역별 예시 지도">${provinces}${badges}</svg>`;
   if (active) map.querySelector('[data-map-region="' + active + '"]')?.focus();
-  note.textContent = '권역별 예시 수를 표시합니다. 지도 링크는 지역 검색으로 연결됩니다. · Natural Earth';
 }
 function renderStock() {
   const query = $('#store-filter').value.trim().replace(/\s+/g,'');
   const matches = stockistCandidates.filter(clinic => (!selectedRegion || clinic.region === selectedRegion) &&
-    [clinic.name,clinic.address,clinic.region].join(' ').replace(/\s+/g,'').includes(query));
+    [clinic.name,clinic.director,clinic.region].join(' ').replace(/\s+/g,'').includes(query));
   all('[data-region]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.region === selectedRegion)));
   const clinic = matches.find(item => item.id === selectedStore) || matches[0];
   selectedStore = clinic?.id;
@@ -316,61 +319,44 @@ function renderStock() {
   results.textContent = '예시 ' + matches.length + '곳';
   const list = $('#store-list');
   const active = document.activeElement?.dataset.store;
-  const scroll = list.scrollTop;
   list.replaceChildren(...matches.map(item => {
     const button = document.createElement('button');
     button.className = 'store-option';
     button.dataset.store = item.id;
     button.setAttribute('aria-pressed', String(item.id === selectedStore));
-    button.textContent = item.name;
-    const address = document.createElement('small');
-    address.textContent = item.address;
-    button.append(address);
+    const info = document.createElement('span');
+    info.textContent = item.name;
+    const region = document.createElement('small');
+    region.textContent = item.region;
+    info.append(region);
+    button.append(stockPortrait(item.portrait),info);
     return button;
   }));
-  list.scrollTop = scroll;
   if (active) list.querySelector('[data-store="' + active + '"]')?.focus({preventScroll:true});
   const card = $('#store-detail');
-  const official = clinic && Object.hasOwn(officialClinics,clinic.id) ? officialClinics[clinic.id] : null;
   renderMap(clinic,matches);
   card.replaceChildren();
-  if (!clinic) { card.textContent = '조건에 맞는 후보가 없습니다.'; return; }
-  const place = encodeURIComponent(clinic.address);
+  if (!clinic) {
+    const empty = document.createElement('p');
+    empty.className = 'store-card-empty';
+    empty.textContent = '검색 결과가 없습니다. 다른 이름이나 지역으로 찾아보세요.';
+    card.append(empty);
+    return;
+  }
+  const copy = document.createElement('div');
+  copy.className = 'store-card-copy';
   const label = document.createElement('span');
   label.className = 'candidate-state';
-  label.textContent = '가상 판매처 · 디자인 예시';
+  label.textContent = clinic.region + ' · 가상 프로필';
   const name = document.createElement('h3');
   name.textContent = clinic.name;
-  const address = document.createElement('p');
-  address.textContent = clinic.address;
-  const links = document.createElement('div');
-  links.className = 'inline-controls';
-  links.append(
-    externalLink('네이버 지도','https://map.naver.com/p/search/' + place),
-    externalLink('Google 지도','https://www.google.com/maps/search/?api=1&query=' + place)
-  );
-  if (official) links.append(externalLink('병원 홈페이지','https://healhouseskin.com/ko/clinics/' + official[0] + '/'));
-  card.append(label,name,address,links);
-  if (!showProfile) return;
-  const panel = document.createElement('div');
-  panel.className = 'store-profiles';
-  const caption = document.createElement('small');
-  caption.textContent = official ? '병원 공식 의료진 사진' : '후보 명단에 기재된 원장';
-  panel.append(caption);
-  clinic.director.split(',').map(text => text.trim()).forEach((doctor,index) => {
-    const row = document.createElement('div');
-    row.className = 'store-profile';
-    if (official && official[1][index]) {
-      const portrait = document.createElement('img');
-      portrait.src = 'https://healhouseskin.com/images/doctors/' + official[1][index] + '-1-cutout.webp';
-      portrait.alt = '';
-      row.append(portrait);
-    }
-    row.append(doctor);
-    panel.append(row);
-  });
-  if (official) panel.append(externalLink('병원 공식 의료진 소개','https://healhouseskin.com/ko/doctors/'));
-  card.append(panel);
+  const attribution = document.createElement('p');
+  attribution.className = 'store-attribution';
+  attribution.textContent = clinic.director + ' · 피부 관리 철학';
+  const philosophy = document.createElement('blockquote');
+  philosophy.textContent = '“' + clinic.philosophy + '”';
+  copy.append(label,name,attribution,philosophy);
+  card.append(stockPortrait(clinic.portrait),copy);
 }
 document.addEventListener('click', event => {
   const menuLink = event.target.closest('.nav a[data-view]');
@@ -383,7 +369,7 @@ document.addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const {view,product,story,store,profile,region,column} = button.dataset;
+  const {view,product,story,store,region,column} = button.dataset;
   if (view) show(view);
   if (product !== undefined) {
     selectedProduct = Number(product);
@@ -414,13 +400,13 @@ document.addEventListener('click', event => {
     $('#column-body').textContent = body;
     show('column');
   }
-  if (store !== undefined) { selectedStore = store; renderStock(); }
-  if (region !== undefined) { selectedRegion = region; renderStock(); }
-  if (profile !== undefined) {
-    showProfile = profile === 'true';
-    all('[data-profile]').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.profile === profile)));
+  if (store !== undefined) {
+    selectedStore = store;
     renderStock();
+    const detail = $('#store-detail');
+    if (detail.getBoundingClientRect().bottom < 0) detail.scrollIntoView({block:'center'});
   }
+  if (region !== undefined) { selectedRegion = region; renderStock(); }
 });
 $('#store-map').addEventListener('keydown',event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
