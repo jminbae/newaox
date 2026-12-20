@@ -113,9 +113,9 @@
   .regions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
   .regions .pill{background:transparent;border:0;border-radius:4px;padding:5px 12px;min-height:36px;font-size:13px}
   .regions .pill:hover,.regions .pill[aria-pressed=true]{background:#e1eef6;color:#193e57}
-  .map-panel{position:relative;min-width:0;border:1px solid #d8e7f0;border-radius:6px;overflow:hidden;background:#e9f5fb;color:#18364a}
-  .map{position:relative;width:100%;height:clamp(375px,42vw,535px);touch-action:pan-y}
-  .map[data-draggable=true]{touch-action:none;user-select:none}
+  .map-panel{position:relative;min-width:0;border:1px solid #d8e7f0;border-radius:6px;overflow:hidden;background:#e9f5fb;color:#18364a;touch-action:pan-y}
+  .map-panel[data-draggable=true]{touch-action:none;user-select:none}
+  .map{position:relative;width:100%;height:clamp(375px,42vw,535px)}
   .map svg{display:block;width:100%;height:100%}
   .map svg [hidden]{display:none}
   .map-tools{position:absolute;z-index:1;top:14px;right:14px;display:flex;align-items:center;gap:8px}
@@ -325,6 +325,7 @@ const regionCodes = {서울:'KR-11', 경기:'KR-41', 대구:'KR-27', 광주:'KR-
 const badgeOffsets = {서울:[-8,-21],인천:[-36,3],경기:[25,12],강원:[14,-10],대전:[-17,1],전북:[-22,-1],광주:[-17,13],대구:[24,-8],울산:[30,6],부산:[19,27],경남:[-18,17]};
 const metroRegions = new Set(['서울','경기','인천']);
 const nationwideView = [42,0,540,474];
+const mapOverviewThreshold = 175;
 const metroView = [202,77,89,78];
 const metroDetailViews = {서울:[211,87,72,63], 경기:[208,85,78,68]};
 const storesPerPage = 10;
@@ -339,6 +340,8 @@ const clinicPoints = {
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const storeMap = $('#store-map');
+const mapPanel = storeMap.closest('.map-panel');
+const mapReset = $('#map-reset');
 const zoomOut = $('[data-map-zoom="out"]');
 const zoomIn = $('[data-map-zoom="in"]');
 const menuToggle = $('#menu-toggle');
@@ -362,7 +365,7 @@ let storePage = 1;
 let previousStoreList;
 let mapFrame = nationwideView;
 let mapTarget = nationwideView;
-let mapZoomBounds = nationwideView;
+let mapFitFrame = nationwideView;
 let mapAnimation;
 let mapGesture;
 let mapStores = [];
@@ -412,11 +415,16 @@ function applyMapFrame(svg,frame) {
   }
 }
 function updateMapZoomButtons() {
-  zoomOut.setAttribute('aria-disabled',String(mapTarget[2] >= mapZoomBounds[2]-.01));
+  const nationwide = mapTarget[2] >= nationwideView[2]-.01;
+  zoomOut.setAttribute('aria-disabled',String(nationwide));
   zoomIn.setAttribute('aria-disabled',String(mapTarget[2] <= mapMinimumWidth()+.01));
-  const draggable = Boolean(selectedRegion) || mapTarget[2] < nationwideView[2]-.01;
-  storeMap.dataset.draggable = String(draggable);
-  const note = draggable ? '한 손가락으로 지도 이동' : '두 손가락으로 확대';
+  mapPanel.dataset.draggable = String(!nationwide);
+  mapReset.hidden = nationwide && !selectedRegion;
+  const resetLabel = nationwide ? '전체 지점' : '↖ 전국 보기';
+  if (mapReset.textContent !== resetLabel) mapReset.textContent = resetLabel;
+  const extent = mapTarget[2] <= mapOverviewThreshold && selectedRegion ? selectedRegion : '전국';
+  if ($('#map-extent').textContent !== extent) $('#map-extent').textContent = extent;
+  const note = nationwide ? '두 손가락으로 확대' : '두 손가락으로 확대·축소';
   if ($('#map-note').textContent !== note) $('#map-note').textContent = note;
 }
 function zoomMap(svg,target) {
@@ -441,16 +449,15 @@ function zoomMap(svg,target) {
 }
 function mapMinimumWidth() {
   if (!selectedRegion) return 90;
-  return mapZoomBounds[2]/(metroDetailViews[selectedRegion] ? 3.2 : 2.4);
+  return mapFitFrame[2]/(metroDetailViews[selectedRegion] ? 3.2 : 2.4);
 }
 function scaledMapFrame(frame,factor,anchor,position = anchor) {
   const [left,top,width,height] = frame;
-  const [minX,minY,maxWidth,maxHeight] = mapZoomBounds;
+  const [minX,minY,maxWidth,maxHeight] = nationwideView;
   const targetWidth = Math.max(mapMinimumWidth(),Math.min(maxWidth,width*factor));
   const targetHeight = targetWidth*maxHeight/maxWidth;
-  const gutter = selectedRegion ? 18 : 0;
-  const x = Math.max(minX-gutter,Math.min(minX+maxWidth+gutter-targetWidth,anchor.x-(position.x-left)*targetWidth/width));
-  const y = Math.max(minY-gutter,Math.min(minY+maxHeight+gutter-targetHeight,anchor.y-(position.y-top)*targetHeight/height));
+  const x = Math.max(minX,Math.min(minX+maxWidth-targetWidth,anchor.x-(position.x-left)*targetWidth/width));
+  const y = Math.max(minY,Math.min(minY+maxHeight-targetHeight,anchor.y-(position.y-top)*targetHeight/height));
   return [x,y,targetWidth,targetHeight];
 }
 function changeMapZoom(button,factor) {
@@ -471,18 +478,26 @@ function readMapPinch(touches,inverse) {
 }
 function startMapGesture(touches) {
   mapGesture = undefined;
-  if (!touches.length || touches.length > 2 || (touches.length === 1 && storeMap.dataset.draggable !== 'true')) return;
+  if (!touches.length || touches.length > 2 || (touches.length === 1 && mapPanel.dataset.draggable !== 'true')) return;
+  if (Array.from(touches).some(touch => !mapPanel.contains(touch.target))) return;
   const svg = storeMap.querySelector('svg');
   const matrix = svg?.getScreenCTM();
   if (!matrix) return;
+  if (touches.length === 2) {
+    cancelAnimationFrame(mapAnimation);
+    mapTarget = mapFrame;
+    updateMapStores(svg,mapFrame);
+    updateMapZoomButtons();
+  }
   const inverse = matrix.inverse();
   mapGesture = {svg,inverse,frame:mapFrame,...readMapPinch(touches,inverse),moving:false};
 }
-storeMap.addEventListener('touchstart',event => {
-  if (event.touches.length > 1) event.preventDefault();
+mapPanel.addEventListener('touchstart',event => {
   startMapGesture(event.touches);
+  if (mapGesture && event.touches.length > 1) event.preventDefault();
+  if (event.touches.length === 1 && event.target.closest('button')) mapGesture = undefined;
 },{passive:false});
-storeMap.addEventListener('touchmove',event => {
+mapPanel.addEventListener('touchmove',event => {
   if (!mapGesture) return;
   const current = readMapPinch(event.touches,mapGesture.inverse);
   const pinching = event.touches.length === 2;
@@ -496,11 +511,11 @@ storeMap.addEventListener('touchmove',event => {
   updateMapStores(mapGesture.svg,mapTarget);
   updateMapZoomButtons();
 },{passive:false});
-storeMap.addEventListener('touchend',event => {
+mapPanel.addEventListener('touchend',event => {
   if (mapGesture?.moving) event.preventDefault();
   startMapGesture(event.touches);
 },{passive:false});
-storeMap.addEventListener('touchcancel',() => { mapGesture = undefined; });
+mapPanel.addEventListener('touchcancel',() => { mapGesture = undefined; });
 function regionView(clinic) {
   if (!selectedRegion) return nationwideView;
   const points = stockistCandidates.filter(item => item.region === selectedRegion).map(item => clinicPoints[item.id]);
@@ -570,8 +585,8 @@ function placeClinicLabels(items,visible,view,fontSize,spacingScale) {
 function updateMapStores(svg,view) {
   const [left,top,width,height] = view;
   const regionalView = Boolean(selectedRegion);
-  const detailed = regionalView || width <= 175;
-  const exploring = !regionalView || view.some((value,index) => Math.abs(value-mapZoomBounds[index])>.01);
+  const detailed = width <= mapOverviewThreshold;
+  const exploring = !regionalView || view.some((value,index) => Math.abs(value-mapFitFrame[index])>.01);
   svg.querySelector('.map-badges').toggleAttribute('hidden',detailed);
   const visible = detailed ? mapStores.filter(({item}) => {
     const [x,y] = clinicPoints[item.id];
@@ -579,8 +594,8 @@ function updateMapStores(svg,view) {
       (exploring || selectedRegion === item.region || (metroRegions.has(selectedRegion) && metroRegions.has(item.region)));
   }).map(({item}) => item) : [];
   const named = visible.filter(item => exploring || selectedRegion === item.region);
-  const fontSize = 2.15 * Math.min(98,Math.max(width,regionalView ? mapZoomBounds[2]*.66 : 0))/metroView[2];
-  const spacingScale = Math.min(1,width/(regionalView ? mapZoomBounds[2] : metroView[2]));
+  const fontSize = 2.15 * Math.min(98,Math.max(width,regionalView ? mapFitFrame[2]*.66 : 0))/metroView[2];
+  const spacingScale = Math.min(1,width/(regionalView ? mapFitFrame[2] : metroView[2]));
   const labels = placeClinicLabels(named,visible,view,fontSize,spacingScale);
   const visibleIds = new Set(visible.map(item => item.id));
   for (const {item,pin,name,guide} of mapStores) {
@@ -606,13 +621,10 @@ function updateMapStores(svg,view) {
 function renderMap(clinic,matches,resetMap) {
   const map = storeMap;
   const focused = document.activeElement?.matches(':focus-visible') ? document.activeElement.dataset : null;
-  const zoomed = Boolean(selectedRegion);
   const view = regionView(clinic);
-  const newView = resetMap || view.some((value,index) => value !== mapZoomBounds[index]);
-  mapZoomBounds = view;
+  const newView = resetMap || view.some((value,index) => value !== mapFitFrame[index]);
+  mapFitFrame = view;
   mapGesture = undefined;
-  $('#map-extent').textContent = selectedRegion || '전국';
-  $('#map-reset').hidden = !zoomed;
   const point = ([lon,lat]) => [74+(lon-124.5)*68,22+(38.6-lat)*82];
   const provinces = koreaRegions.map(({code,rings}) => {
     const path = rings.map(ring => 'M' + ring.map(coordinate => point(coordinate).map(value => value.toFixed(1)).join(',')).join('L') + 'Z').join('');
@@ -620,7 +632,7 @@ function renderMap(clinic,matches,resetMap) {
   }).join('');
   const badges = regions.map(region => {
     const count = matches.filter(candidate => candidate.region === region).length;
-    if (!count || zoomed) return '';
+    if (!count) return '';
     const [x,y] = point([...regionCenters[region]].reverse());
     const [dx,dy] = badgeOffsets[region] || [0,0];
     return `<g class="map-region ${clinic?.region === region ? 'active' : ''}" transform="translate(${x+dx} ${y+dy})" data-map-region="${region}" role="button" tabindex="0" aria-label="${region} 예시 ${count}곳"><title>${region} 예시 ${count}곳</title><g class="map-badge"><rect x="-25" y="-11" width="50" height="22" rx="11"></rect><text>${region} ${count}</text></g></g>`;
@@ -646,7 +658,7 @@ function renderMap(clinic,matches,resetMap) {
   if (focused?.mapStore || focused?.mapRegion) {
     const next = focused.mapStore
       ? map.querySelector('.map-store[data-map-store="' + focused.mapStore + '"]:not([hidden])')
-      : map.querySelector('[data-map-region="' + focused.mapRegion + '"]') || map.querySelector('.map-store:not(.nearby):not([hidden])');
+      : map.querySelector('.map-badges:not([hidden]) [data-map-region="' + focused.mapRegion + '"]') || map.querySelector('.map-store:not(.nearby):not([hidden])');
     (next || $('#store-regions [data-region="' + selectedRegion + '"]'))?.focus({preventScroll:true});
   }
 }
